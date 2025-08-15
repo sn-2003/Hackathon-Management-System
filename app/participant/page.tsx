@@ -1,0 +1,424 @@
+'use client';
+
+import { useState, useEffect } from 'react';
+import { useAuth } from '@/components/auth/AuthProvider';
+import { useRouter } from 'next/navigation';
+import Link from 'next/link';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import { Badge } from '@/components/ui/badge';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import {
+  Calendar,
+  Users,
+  Trophy,
+  Briefcase,
+  Clock,
+  CheckCircle,
+  AlertCircle,
+  FileText,
+  Target,
+  Award,
+} from 'lucide-react';
+import { Registration, Hackathon } from '@/lib/types';
+
+export default function ParticipantDashboard() {
+  const { user, loading } = useAuth();
+  const router = useRouter();
+  const [registrations, setRegistrations] = useState<Registration[]>([]);
+  const [stats, setStats] = useState({
+    total_registrations: 0,
+    active_hackathons: 0,
+    completed_hackathons: 0,
+    pending_submissions: 0,
+  });
+  const [loadingData, setLoadingData] = useState(true);
+
+  useEffect(() => {
+    if (!loading) {
+      if (!user || user.role !== 'participant') {
+        router.push('/');
+        return;
+      }
+      fetchDashboardData();
+    }
+  }, [user, loading, router]);
+
+  const fetchDashboardData = async () => {
+    try {
+      const token = localStorage.getItem('token');
+      
+      // Fetch registrations
+      const registrationsResponse = await fetch('/api/participant/registrations', {
+        headers: {
+          'Authorization': `Bearer ${token}`,
+        },
+      });
+      const registrationsData = await registrationsResponse.json();
+      
+      if (registrationsData.success) {
+        setRegistrations(registrationsData.data);
+        
+        // Calculate stats
+        const activeHackathons = registrationsData.data.filter((r: Registration) => 
+          r.hackathon?.status === 'published' || r.hackathon?.status === 'ongoing'
+        ).length;
+        
+        const completedHackathons = registrationsData.data.filter((r: Registration) => 
+          r.hackathon?.status === 'completed'
+        ).length;
+        
+        setStats({
+          total_registrations: registrationsData.data.length,
+          active_hackathons: activeHackathons,
+          completed_hackathons: completedHackathons,
+          pending_submissions: 0, // TODO: Calculate based on submissions
+        });
+      }
+    } catch (error) {
+      console.error('Error fetching dashboard data:', error);
+    } finally {
+      setLoadingData(false);
+    }
+  };
+
+  const getStatusColor = (status: string) => {
+    switch (status) {
+      case 'approved': return 'bg-green-100 text-green-800';
+      case 'pending': return 'bg-yellow-100 text-yellow-800';
+      case 'rejected': return 'bg-red-100 text-red-800';
+      default: return 'bg-gray-100 text-gray-800';
+    }
+  };
+
+  const getHackathonStatusColor = (status: string) => {
+    switch (status) {
+      case 'published': return 'bg-green-100 text-green-800';
+      case 'ongoing': return 'bg-blue-100 text-blue-800';
+      case 'judging': return 'bg-yellow-100 text-yellow-800';
+      case 'completed': return 'bg-purple-100 text-purple-800';
+      default: return 'bg-gray-100 text-gray-800';
+    }
+  };
+
+  const formatDate = (dateString: string) => {
+    return new Date(dateString).toLocaleDateString('en-US', {
+      month: 'short',
+      day: 'numeric',
+      year: 'numeric'
+    });
+  };
+
+  if (loading || loadingData) {
+    return (
+      <div className="min-h-screen bg-gray-50 py-8">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="animate-pulse">
+            <div className="h-8 bg-gray-200 rounded w-1/4 mb-8"></div>
+            <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+              {[1, 2, 3, 4].map((i) => (
+                <div key={i} className="bg-white p-6 rounded-lg">
+                  <div className="h-4 bg-gray-200 rounded w-1/2 mb-2"></div>
+                  <div className="h-8 bg-gray-200 rounded w-1/3"></div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="min-h-screen bg-gray-50 py-8">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        {/* Header */}
+        <div className="flex justify-between items-center mb-8">
+          <div>
+            <h1 className="text-3xl font-bold text-gray-900">Participant Dashboard</h1>
+            <p className="text-gray-600">Welcome back, {user?.full_name}</p>
+          </div>
+          <Button asChild size="lg">
+            <Link href="/hackathons">
+              <Trophy className="mr-2 h-5 w-5" />
+              Browse Hackathons
+            </Link>
+          </Button>
+        </div>
+
+        {/* Stats Cards */}
+        <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+          <Card>
+            <CardContent className="p-6">
+              <div className="flex items-center justify-between">
+                <div>
+                  <p className="text-sm font-medium text-gray-600">Total Registrations</p>
+                  <p className="text-3xl font-bold text-gray-900">{stats.total_registrations}</p>
+                </div>
+                <FileText className="h-8 w-8 text-purple-600" />
+              </div>
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardContent className="p-6">
+              <div className="flex items-center justify-between">
+                <div>
+                  <p className="text-sm font-medium text-gray-600">Active Hackathons</p>
+                  <p className="text-3xl font-bold text-gray-900">{stats.active_hackathons}</p>
+                </div>
+                <Calendar className="h-8 w-8 text-blue-600" />
+              </div>
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardContent className="p-6">
+              <div className="flex items-center justify-between">
+                <div>
+                  <p className="text-sm font-medium text-gray-600">Completed</p>
+                  <p className="text-3xl font-bold text-gray-900">{stats.completed_hackathons}</p>
+                </div>
+                <Award className="h-8 w-8 text-green-600" />
+              </div>
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardContent className="p-6">
+              <div className="flex items-center justify-between">
+                <div>
+                  <p className="text-sm font-medium text-gray-600">Pending Submissions</p>
+                  <p className="text-3xl font-bold text-gray-900">{stats.pending_submissions}</p>
+                </div>
+                <Clock className="h-8 w-8 text-orange-600" />
+              </div>
+            </CardContent>
+          </Card>
+        </div>
+
+        {/* Main Content */}
+        <Tabs defaultValue="active" className="space-y-6">
+          <TabsList>
+            <TabsTrigger value="active">Active Hackathons</TabsTrigger>
+            <TabsTrigger value="completed">Completed</TabsTrigger>
+            <TabsTrigger value="all">All Registrations</TabsTrigger>
+          </TabsList>
+
+          <TabsContent value="active" className="space-y-6">
+            {registrations.filter(r => r.hackathon?.status === 'published' || r.hackathon?.status === 'ongoing').length === 0 ? (
+              <Card>
+                <CardContent className="text-center py-12">
+                  <Trophy className="h-12 w-12 text-gray-400 mx-auto mb-4" />
+                  <h3 className="text-lg font-medium text-gray-900 mb-2">No active hackathons</h3>
+                  <p className="text-gray-500 mb-6">Join a hackathon to start building amazing projects</p>
+                  <Button asChild>
+                    <Link href="/hackathons">
+                      <Trophy className="mr-2 h-4 w-4" />
+                      Browse Hackathons
+                    </Link>
+                  </Button>
+                </CardContent>
+              </Card>
+            ) : (
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                {registrations
+                  .filter(r => r.hackathon?.status === 'published' || r.hackathon?.status === 'ongoing')
+                  .map((registration) => (
+                    <Card key={registration.id} className="hover:shadow-lg transition-shadow">
+                      <CardHeader>
+                        <div className="flex justify-between items-start mb-2">
+                          <div className="flex gap-2">
+                            <Badge
+                              variant={registration.hackathon?.mode === 'hiring' ? 'default' : 'secondary'}
+                              className="flex items-center gap-1"
+                            >
+                              {registration.hackathon?.mode === 'hiring' ? <Briefcase className="h-3 w-3" /> : <Trophy className="h-3 w-3" />}
+                              {registration.hackathon?.mode === 'hiring' ? 'Hiring' : 'Innovation'}
+                            </Badge>
+                            <Badge className={getHackathonStatusColor(registration.hackathon?.status || '')}>
+                              {registration.hackathon?.status}
+                            </Badge>
+                          </div>
+                          <Badge className={getStatusColor(registration.status)}>
+                            {registration.status === 'approved' && <CheckCircle className="h-3 w-3 mr-1" />}
+                            {registration.status === 'pending' && <AlertCircle className="h-3 w-3 mr-1" />}
+                            {registration.status}
+                          </Badge>
+                        </div>
+                        <CardTitle className="text-xl line-clamp-2">{registration.hackathon?.title}</CardTitle>
+                        <CardDescription className="line-clamp-2">
+                          {registration.hackathon?.description}
+                        </CardDescription>
+                      </CardHeader>
+                      
+                      <CardContent>
+                        <div className="space-y-2 text-sm text-gray-500 mb-4">
+                          <div className="flex justify-between">
+                            <span>Start Date:</span>
+                            <span className="font-medium">{formatDate(registration.hackathon?.start_date || '')}</span>
+                          </div>
+                          <div className="flex justify-between">
+                            <span>End Date:</span>
+                            <span className="font-medium">{formatDate(registration.hackathon?.end_date || '')}</span>
+                          </div>
+                          <div className="flex justify-between">
+                            <span>Participants:</span>
+                            <span className="font-medium">{registration.hackathon?.total_participants}</span>
+                          </div>
+                          {registration.team && (
+                            <div className="flex justify-between">
+                              <span>Team:</span>
+                              <span className="font-medium">{registration.team.name}</span>
+                            </div>
+                          )}
+                        </div>
+
+                        <div className="flex gap-2">
+                          <Button asChild size="sm" variant="outline" className="flex-1">
+                            <Link href={`/hackathons/${registration.hackathon?.id}`}>
+                              View Details
+                            </Link>
+                          </Button>
+                          {registration.status === 'approved' && (
+                            <Button asChild size="sm" className="flex-1">
+                              <Link href={`/participant/hackathons/${registration.hackathon?.id}`}>
+                                Dashboard
+                              </Link>
+                            </Button>
+                          )}
+                        </div>
+                      </CardContent>
+                    </Card>
+                  ))}
+              </div>
+            )}
+          </TabsContent>
+
+          <TabsContent value="completed" className="space-y-6">
+            {registrations.filter(r => r.hackathon?.status === 'completed').length === 0 ? (
+              <Card>
+                <CardContent className="text-center py-12">
+                  <Award className="h-12 w-12 text-gray-400 mx-auto mb-4" />
+                  <h3 className="text-lg font-medium text-gray-900 mb-2">No completed hackathons</h3>
+                  <p className="text-gray-500">Your completed hackathons will appear here</p>
+                </CardContent>
+              </Card>
+            ) : (
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                {registrations
+                  .filter(r => r.hackathon?.status === 'completed')
+                  .map((registration) => (
+                    <Card key={registration.id} className="hover:shadow-lg transition-shadow">
+                      <CardHeader>
+                        <div className="flex justify-between items-start mb-2">
+                          <Badge
+                            variant={registration.hackathon?.mode === 'hiring' ? 'default' : 'secondary'}
+                            className="flex items-center gap-1"
+                          >
+                            {registration.hackathon?.mode === 'hiring' ? <Briefcase className="h-3 w-3" /> : <Trophy className="h-3 w-3" />}
+                            {registration.hackathon?.mode === 'hiring' ? 'Hiring' : 'Innovation'}
+                          </Badge>
+                          <Badge className="bg-purple-100 text-purple-800">
+                            Completed
+                          </Badge>
+                        </div>
+                        <CardTitle className="text-xl line-clamp-2">{registration.hackathon?.title}</CardTitle>
+                      </CardHeader>
+                      
+                      <CardContent>
+                        <div className="space-y-2 text-sm text-gray-500 mb-4">
+                          <div className="flex justify-between">
+                            <span>Completed:</span>
+                            <span className="font-medium">{formatDate(registration.hackathon?.end_date || '')}</span>
+                          </div>
+                          {registration.team && (
+                            <div className="flex justify-between">
+                              <span>Team:</span>
+                              <span className="font-medium">{registration.team.name}</span>
+                            </div>
+                          )}
+                        </div>
+
+                        <Button asChild size="sm" variant="outline" className="w-full">
+                          <Link href={`/hackathons/${registration.hackathon?.id}`}>
+                            View Results
+                          </Link>
+                        </Button>
+                      </CardContent>
+                    </Card>
+                  ))}
+              </div>
+            )}
+          </TabsContent>
+
+          <TabsContent value="all" className="space-y-6">
+            {registrations.length === 0 ? (
+              <Card>
+                <CardContent className="text-center py-12">
+                  <FileText className="h-12 w-12 text-gray-400 mx-auto mb-4" />
+                  <h3 className="text-lg font-medium text-gray-900 mb-2">No registrations yet</h3>
+                  <p className="text-gray-500 mb-6">Start by joining your first hackathon</p>
+                  <Button asChild>
+                    <Link href="/hackathons">
+                      <Trophy className="mr-2 h-4 w-4" />
+                      Browse Hackathons
+                    </Link>
+                  </Button>
+                </CardContent>
+              </Card>
+            ) : (
+              <div className="space-y-4">
+                {registrations.map((registration) => (
+                  <Card key={registration.id}>
+                    <CardContent className="p-6">
+                      <div className="flex justify-between items-start">
+                        <div className="flex-1">
+                          <div className="flex items-center gap-2 mb-2">
+                            <Badge
+                              variant={registration.hackathon?.mode === 'hiring' ? 'default' : 'secondary'}
+                              className="flex items-center gap-1"
+                            >
+                              {registration.hackathon?.mode === 'hiring' ? <Briefcase className="h-3 w-3" /> : <Trophy className="h-3 w-3" />}
+                              {registration.hackathon?.mode === 'hiring' ? 'Hiring' : 'Innovation'}
+                            </Badge>
+                            <Badge className={getHackathonStatusColor(registration.hackathon?.status || '')}>
+                              {registration.hackathon?.status}
+                            </Badge>
+                            <Badge className={getStatusColor(registration.status)}>
+                              {registration.status}
+                            </Badge>
+                          </div>
+                          <h3 className="text-lg font-semibold mb-1">{registration.hackathon?.title}</h3>
+                          <p className="text-gray-600 mb-2">{registration.hackathon?.description}</p>
+                          <div className="flex items-center gap-4 text-sm text-gray-500">
+                            <span>Registered: {formatDate(registration.registered_at)}</span>
+                            {registration.team && <span>Team: {registration.team.name}</span>}
+                          </div>
+                        </div>
+                        <div className="flex gap-2">
+                          <Button asChild size="sm" variant="outline">
+                            <Link href={`/hackathons/${registration.hackathon?.id}`}>
+                              View
+                            </Link>
+                          </Button>
+                          {registration.status === 'approved' && registration.hackathon?.status !== 'completed' && (
+                            <Button asChild size="sm">
+                              <Link href={`/participant/hackathons/${registration.hackathon?.id}`}>
+                                Dashboard
+                              </Link>
+                            </Button>
+                          )}
+                        </div>
+                      </div>
+                    </CardContent>
+                  </Card>
+                ))}
+              </div>
+            )}
+          </TabsContent>
+        </Tabs>
+      </div>
+    </div>
+  );
+}

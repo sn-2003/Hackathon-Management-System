@@ -1,0 +1,364 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id               Int      @id @default(autoincrement())
+  email            String   @unique
+  passwordHash     String   @map("password_hash")
+  fullName         String   @map("full_name")
+  role             UserRole
+  profileImage     String?  @map("profile_image")
+  bio              String?
+  githubUrl        String?  @map("github_url")
+  linkedinUrl      String?  @map("linkedin_url")
+  portfolioUrl     String?  @map("portfolio_url")
+  resumeUrl        String?  @map("resume_url")
+  skills           String[]
+  location         String?
+  phone            String?
+  university       String?
+  experienceLevel  String?  @map("experience_level")
+  isActive         Boolean  @default(true) @map("is_active")
+  emailVerified    Boolean  @default(false) @map("email_verified")
+  createdAt        DateTime @default(now()) @map("created_at")
+  updatedAt        DateTime @updatedAt @map("updated_at")
+
+  // Relations
+  organizedHackathons    Hackathon[]           @relation("OrganizerHackathons")
+  registrations          Registration[]
+  teamMemberships        TeamMember[]
+  ledTeams               Team[]                @relation("TeamLeader")
+  judgeAssignments       Judge[]
+  shortlistedCandidates  ShortlistedCandidate[]
+  userSkills             UserSkill[]
+  teamInvitations        TeamMember[]          @relation("TeamInviter")
+  approvedRegistrations  Registration[]        @relation("RegistrationApprover")
+  checkedInRegistrations Registration[]        @relation("RegistrationCheckIn")
+
+  @@map("users")
+}
+
+model Hackathon {
+  id                   Int             @id @default(autoincrement())
+  organizerId          Int             @map("organizer_id")
+  title                String
+  description          String
+  theme                String?
+  mode                 HackathonMode
+  status               HackathonStatus @default(DRAFT)
+  bannerImage          String?         @map("banner_image")
+  startDate            DateTime        @map("start_date")
+  endDate              DateTime        @map("end_date")
+  registrationDeadline DateTime        @map("registration_deadline")
+  submissionDeadline   DateTime        @map("submission_deadline")
+  maxTeamSize          Int             @default(4) @map("max_team_size")
+  minTeamSize          Int             @default(1) @map("min_team_size")
+  isOnline             Boolean         @default(true) @map("is_online")
+  location             String?
+  prizePool            Decimal?        @map("prize_pool")
+  rules                String?
+  judgingCriteria      Json?           @map("judging_criteria")
+  tracks               String[]
+  requiredSkills       String[]        @map("required_skills")
+  totalParticipants    Int             @default(0) @map("total_participants")
+  totalTeams           Int             @default(0) @map("total_teams")
+  totalSubmissions     Int             @default(0) @map("total_submissions")
+  companyProfile       String?         @map("company_profile")
+  jobRoles             String[]        @map("job_roles")
+  createdAt            DateTime        @default(now()) @map("created_at")
+  updatedAt            DateTime        @updatedAt @map("updated_at")
+
+  // Relations
+  organizer             User                   @relation("OrganizerHackathons", fields: [organizerId], references: [id], onDelete: Cascade)
+  teams                 Team[]
+  registrations         Registration[]
+  submissions           Submission[]
+  judges                Judge[]
+  announcements         Announcement[]
+  shortlistedCandidates ShortlistedCandidate[]
+
+  @@map("hackathons")
+}
+
+model Team {
+  id          Int      @id @default(autoincrement())
+  hackathonId Int      @map("hackathon_id")
+  name        String
+  description String?
+  leaderId    Int      @map("leader_id")
+  inviteCode  String   @unique @map("invite_code")
+  maxMembers  Int      @default(4) @map("max_members")
+  track       String?
+  isComplete  Boolean  @default(false) @map("is_complete")
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  // Relations
+  hackathon     Hackathon      @relation(fields: [hackathonId], references: [id], onDelete: Cascade)
+  leader        User           @relation("TeamLeader", fields: [leaderId], references: [id], onDelete: Cascade)
+  members       TeamMember[]
+  registrations Registration[]
+  submissions   Submission[]
+
+  @@map("teams")
+}
+
+model TeamMember {
+  id           Int             @id @default(autoincrement())
+  teamId       Int             @map("team_id")
+  userId       Int?            @map("user_id")
+  email        String
+  name         String
+  role         String          @default("member")
+  status       TeamMemberStatus @default(PENDING)
+  invitedById  Int?            @map("invited_by_id")
+  invitedAt    DateTime        @default(now()) @map("invited_at")
+  respondedAt  DateTime?       @map("responded_at")
+  registrationId Int?          @unique @map("registration_id")
+
+  // Relations
+  team           Team          @relation(fields: [teamId], references: [id], onDelete: Cascade)
+  user           User?         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  invitedBy      User?         @relation("TeamInviter", fields: [invitedById], references: [id], onDelete: SetNull)
+  registration   Registration? @relation("TeamMembership", fields: [registrationId], references: [id])
+
+  @@unique([teamId, userId], name: "team_user_unique")
+  @@unique([teamId, email], name: "team_email_unique")
+  @@map("team_members")
+}
+
+model Registration {
+  id                    Int           @id @default(autoincrement())
+  hackathonId           Int           @map("hackathon_id")
+  userId                Int           @map("user_id")
+  teamId                Int?          @map("team_id")
+  type                  RegistrationType   @default(INDIVIDUAL)
+  status                RegistrationStatus @default(PENDING)
+  motivation            String?
+  portfolioUrl          String?       @map("portfolio_url")
+  githubUrl             String?       @map("github_url")
+  linkedinUrl           String?       @map("linkedin_url")
+  resumeUrl             String?       @map("resume_url")
+  tshirtSize            String?       @map("tshirt_size")
+  dietaryRestrictions   String?       @map("dietary_restrictions")
+  accommodationRequired Boolean       @default(false) @map("accommodation_required")
+  travelReimbursement   Boolean       @default(false) @map("travel_reimbursement")
+  previousHackathons    Int           @default(0) @map("previous_hackathons")
+  optedForHiring        Boolean       @default(false) @map("opted_for_hiring")
+  experienceDescription String?       @map("experience_description")
+  additionalInfo        String?       @map("additional_info")
+  registeredAt          DateTime      @default(now()) @map("registered_at")
+  approvedAt            DateTime?     @map("approved_at")
+  approvedBy            Int?          @map("approved_by")
+  rejectionReason       String?       @map("rejection_reason")
+  checkedInAt           DateTime?     @map("checked_in_at")
+  checkedInBy           Int?          @map("checked_in_by")
+
+  // Relations
+  hackathon      Hackathon    @relation(fields: [hackathonId], references: [id], onDelete: Cascade)
+  user           User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  team           Team?        @relation(fields: [teamId], references: [id], onDelete: SetNull)
+  approver       User?        @relation("RegistrationApprover", fields: [approvedBy], references: [id], onDelete: SetNull)
+  checkInUser    User?        @relation("RegistrationCheckIn", fields: [checkedInBy], references: [id], onDelete: SetNull)
+  skills         Skill[]
+  teamMember     TeamMember?  @relation("TeamMembership")
+
+  @@unique([hackathonId, userId])
+  @@unique([userId, teamId], name: "user_team_unique")
+  @@map("registrations")
+}
+
+model Skill {
+  id             Int          @id @default(autoincrement())
+  name           String
+  registrations  Registration[]
+  userSkills     UserSkill[]
+  
+  @@unique([name])
+  @@map("skills")
+}
+
+model UserSkill {
+  id        Int      @id @default(autoincrement())
+  userId    Int      @map("user_id")
+  skillId   Int      @map("skill_id")
+  level     String?  @default("INTERMEDIATE")
+  years     Float?
+  isPrimary Boolean  @default(false) @map("is_primary")
+  
+  // Relations
+  user  User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  skill Skill @relation(fields: [skillId], references: [id], onDelete: Cascade)
+  
+  @@unique([userId, skillId])
+  @@map("user_skills")
+}
+
+model Submission {
+  id               Int      @id @default(autoincrement())
+  hackathonId      Int      @map("hackathon_id")
+  teamId           Int      @map("team_id")
+  title            String
+  description      String
+  demoUrl          String?  @map("demo_url")
+  githubUrl        String?  @map("github_url")
+  pitchDeckUrl     String?  @map("pitch_deck_url")
+  demoVideoUrl     String?  @map("demo_video_url")
+  projectFilesUrl  String?  @map("project_files_url")
+  techStack        String[] @map("tech_stack")
+  challengesFaced  String?  @map("challenges_faced")
+  futureScope      String?  @map("future_scope")
+  track            String?
+  isFinal          Boolean  @default(false) @map("is_final")
+  submittedAt      DateTime @default(now()) @map("submitted_at")
+  updatedAt        DateTime @updatedAt @map("updated_at")
+
+  // Relations
+  hackathon Hackathon @relation(fields: [hackathonId], references: [id], onDelete: Cascade)
+  team      Team      @relation(fields: [teamId], references: [id], onDelete: Cascade)
+  scores    Score[]
+
+  @@map("submissions")
+}
+
+model Judge {
+  id             Int      @id @default(autoincrement())
+  hackathonId    Int      @map("hackathon_id")
+  userId         Int      @map("user_id")
+  expertiseAreas String[] @map("expertise_areas")
+  assignedAt     DateTime @default(now()) @map("assigned_at")
+
+  // Relations
+  hackathon Hackathon @relation(fields: [hackathonId], references: [id], onDelete: Cascade)
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  scores    Score[]
+
+  @@unique([hackathonId, userId])
+  @@map("judges")
+}
+
+model Score {
+  id           Int      @id @default(autoincrement())
+  submissionId Int      @map("submission_id")
+  judgeId      Int      @map("judge_id")
+  scores       Json
+  hiringScore  Int?     @map("hiring_score")
+  feedback     String?
+  scoredAt     DateTime @default(now()) @map("scored_at")
+
+  // Relations
+  submission Submission @relation(fields: [submissionId], references: [id], onDelete: Cascade)
+  judge      Judge      @relation(fields: [judgeId], references: [id], onDelete: Cascade)
+
+  @@unique([submissionId, judgeId])
+  @@map("scores")
+}
+
+model Announcement {
+  id          Int                @id @default(autoincrement())
+  hackathonId Int                @map("hackathon_id")
+  title       String
+  content     String
+  priority    AnnouncementPriority @default(NORMAL)
+  createdAt   DateTime           @default(now()) @map("created_at")
+
+  // Relations
+  hackathon Hackathon @relation(fields: [hackathonId], references: [id], onDelete: Cascade)
+
+  @@map("announcements")
+}
+
+model ShortlistedCandidate {
+  id             Int                        @id @default(autoincrement())
+  hackathonId    Int                        @map("hackathon_id")
+  userId         Int                        @map("user_id")
+  jobRole        String?                    @map("job_role")
+  notes          String?
+  status         ShortlistedCandidateStatus @default(SHORTLISTED)
+  shortlistedAt  DateTime                   @default(now()) @map("shortlisted_at")
+
+  // Relations
+  hackathon Hackathon @relation(fields: [hackathonId], references: [id], onDelete: Cascade)
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([hackathonId, userId])
+  @@map("shortlisted_candidates")
+}
+
+// Enums
+enum UserRole {
+  ORGANIZER
+  PARTICIPANT
+  JUDGE
+  ADMIN
+
+  @@map("user_role")
+}
+
+enum HackathonMode {
+  NORMAL
+  HIRING
+
+  @@map("hackathon_mode")
+}
+
+enum HackathonStatus {
+  DRAFT
+  PUBLISHED
+  ONGOING
+  JUDGING
+  COMPLETED
+  CANCELLED
+
+  @@map("hackathon_status")
+}
+
+enum RegistrationStatus {
+  PENDING
+  APPROVED
+  REJECTED
+
+  @@map("registration_status")
+}
+
+enum RegistrationType {
+  INDIVIDUAL
+  TEAM
+  
+  @@map("registration_type")
+}
+
+enum TeamMemberStatus {
+  PENDING
+  ACCEPTED
+  DECLINED
+  
+  @@map("team_member_status")
+}
+
+enum AnnouncementPriority {
+  LOW
+  NORMAL
+  HIGH
+  URGENT
+
+  @@map("announcement_priority")
+}
+
+enum ShortlistedCandidateStatus {
+  SHORTLISTED
+  INTERVIEWED
+  HIRED
+  REJECTED
+
+  @@map("shortlisted_candidate_status")
+}
