@@ -26,10 +26,15 @@ import {
   CheckCircle,
   XCircle,
   Clock,
-  Award
+  Award,
+  BarChart3,
+  Megaphone,
+  TrendingUp,
+  Target
 } from 'lucide-react';
 import { toast } from 'sonner';
 import { useRouter } from 'next/navigation';
+import Link from 'next/link';
 
 export default function OrganizerHackathonPage() {
   const router = useRouter();
@@ -364,8 +369,11 @@ export default function OrganizerHackathonPage() {
         <Tabs defaultValue="participants" className="space-y-6">
           <TabsList>
             <TabsTrigger value="participants">Participants ({participants.length})</TabsTrigger>
+            <TabsTrigger value="teams">Teams</TabsTrigger>
             <TabsTrigger value="judges">Judges ({judges.length})</TabsTrigger>
             <TabsTrigger value="submissions">Submissions ({submissions.length})</TabsTrigger>
+            <TabsTrigger value="announcements">Announcements</TabsTrigger>
+            <TabsTrigger value="analytics">Analytics</TabsTrigger>
             <TabsTrigger value="settings">Settings</TabsTrigger>
           </TabsList>
 
@@ -478,6 +486,48 @@ export default function OrganizerHackathonPage() {
                 ))}
               </div>
             )}
+          </TabsContent>
+
+          <TabsContent value="teams" className="space-y-6">
+            <div className="flex justify-between items-center">
+              <h3 className="text-lg font-semibold">Team Management</h3>
+              <div className="flex gap-2">
+                <Button variant="outline" asChild>
+                  <Link href={`/organizer/hackathons/${id}/teams`}>
+                    <Users className="mr-2 h-4 w-4" />
+                    Manage Teams
+                  </Link>
+                </Button>
+                <Button variant="outline" onClick={() => exportAnalytics('teams')}>
+                  <Download className="mr-2 h-4 w-4" />
+                  Export
+                </Button>
+              </div>
+            </div>
+            
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+              <Card>
+                <CardContent className="p-6 text-center">
+                  <Users className="h-8 w-8 text-blue-600 mx-auto mb-2" />
+                  <p className="text-2xl font-bold text-gray-900">0</p>
+                  <p className="text-sm text-gray-600">Total Teams</p>
+                </CardContent>
+              </Card>
+              <Card>
+                <CardContent className="p-6 text-center">
+                  <CheckCircle className="h-8 w-8 text-green-600 mx-auto mb-2" />
+                  <p className="text-2xl font-bold text-gray-900">0</p>
+                  <p className="text-sm text-gray-600">Complete Teams</p>
+                </CardContent>
+              </Card>
+              <Card>
+                <CardContent className="p-6 text-center">
+                  <FileText className="h-8 w-8 text-purple-600 mx-auto mb-2" />
+                  <p className="text-2xl font-bold text-gray-900">0</p>
+                  <p className="text-sm text-gray-600">Submitted Projects</p>
+                </CardContent>
+              </Card>
+            </div>
           </TabsContent>
 
           <TabsContent value="judges" className="space-y-6">
@@ -623,6 +673,72 @@ export default function OrganizerHackathonPage() {
             )}
           </TabsContent>
 
+          <TabsContent value="announcements" className="space-y-6">
+            <div className="flex justify-between items-center">
+              <h3 className="text-lg font-semibold">Communication</h3>
+              <Button asChild>
+                <Link href={`/organizer/hackathons/${id}/announcements`}>
+                  <Megaphone className="mr-2 h-4 w-4" />
+                  Manage Announcements
+                </Link>
+              </Button>
+            </div>
+            
+            <Card>
+              <CardContent className="text-center py-12">
+                <Megaphone className="h-12 w-12 text-gray-400 mx-auto mb-4" />
+                <h3 className="text-lg font-medium text-gray-900 mb-2">Communication Hub</h3>
+                <p className="text-gray-500 mb-6">Send announcements and updates to all participants</p>
+                <Button asChild>
+                  <Link href={`/organizer/hackathons/${id}/announcements`}>
+                    <Plus className="mr-2 h-4 w-4" />
+                    Create Announcement
+                  </Link>
+                </Button>
+              </CardContent>
+            </Card>
+          </TabsContent>
+
+          <TabsContent value="analytics" className="space-y-6">
+            <div className="flex justify-between items-center">
+              <h3 className="text-lg font-semibold">Analytics & Reports</h3>
+              <Button asChild>
+                <Link href={`/organizer/hackathons/${id}/analytics`}>
+                  <BarChart3 className="mr-2 h-4 w-4" />
+                  View Full Analytics
+                </Link>
+              </Button>
+            </div>
+            
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+              <Card>
+                <CardContent className="p-6 text-center">
+                  <TrendingUp className="h-8 w-8 text-green-600 mx-auto mb-2" />
+                  <p className="text-2xl font-bold text-gray-900">
+                    {Math.round(
+                      (participants.filter(p => p.status === 'APPROVED').length / Math.max(participants.length, 1)) * 100
+                    )}%
+                  </p>
+                  <p className="text-sm text-gray-600">Approval Rate</p>
+                </CardContent>
+              </Card>
+              <Card>
+                <CardContent className="p-6 text-center">
+                  <Target className="h-8 w-8 text-blue-600 mx-auto mb-2" />
+                  <p className="text-2xl font-bold text-gray-900">0</p>
+                  <p className="text-sm text-gray-600">Avg Team Size</p>
+                </CardContent>
+              </Card>
+              <Card>
+                <CardContent className="p-6 text-center">
+                  <Award className="h-8 w-8 text-purple-600 mx-auto mb-2" />
+                  <p className="text-2xl font-bold text-gray-900">0%</p>
+                  <p className="text-sm text-gray-600">Submission Rate</p>
+                </CardContent>
+              </Card>
+            </div>
+          </TabsContent>
+
           <TabsContent value="settings" className="space-y-6">
             <Card>
               <CardHeader>
@@ -680,11 +796,13 @@ export default function OrganizerHackathonPage() {
                   <div className="flex gap-4">
                     <Button variant="outline">
                       <Settings className="mr-2 h-4 w-4" />
-                      Edit Settings
+                      Edit Hackathon
                     </Button>
-                    <Button variant="outline">
-                      <Mail className="mr-2 h-4 w-4" />
-                      Send Announcement
+                    <Button variant="outline" asChild>
+                      <Link href={`/organizer/hackathons/${id}/announcements`}>
+                        <Mail className="mr-2 h-4 w-4" />
+                        Send Announcement
+                      </Link>
                     </Button>
                     {hackathon.status === 'COMPLETED' && (
                       <Button variant="outline">
@@ -692,6 +810,12 @@ export default function OrganizerHackathonPage() {
                         View Results
                       </Button>
                     )}
+                    <Button variant="outline" asChild>
+                      <Link href={`/organizer/hackathons/${id}/analytics`}>
+                        <BarChart3 className="mr-2 h-4 w-4" />
+                        Analytics
+                      </Link>
+                    </Button>
                   </div>
                 </div>
               </CardContent>
