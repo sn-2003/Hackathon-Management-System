@@ -11,6 +11,7 @@ import { Label } from '@/components/ui/label';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { Alert, AlertDescription } from '@/components/ui/alert';
+import { BlockedParticipants } from '@/components/organizer/BlockedParticipants';
 import {
   Users,
   UserCheck,
@@ -102,7 +103,7 @@ export default function OrganizerHackathonPage() {
     }
   };
 
-  const handleParticipantStatusUpdate = async (registrationId: number, status: string) => {
+  const handleParticipantStatusUpdate = async (registrationId: number, status: 'REGISTERED' | 'CHECKED_IN') => {
     try {
       const token = localStorage.getItem('token');
       const response = await fetch(`/api/organizer/hackathons/${id}/participants`, {
@@ -119,7 +120,7 @@ export default function OrganizerHackathonPage() {
 
       const data = await response.json();
       if (data.success) {
-        toast.success(`Participant ${status.toLowerCase()} successfully`);
+        toast.success(status === 'CHECKED_IN' ? 'Participant checked in successfully' : 'Participant status updated');
         fetchData(); // Refresh data
       } else {
         toast.error(data.error || 'Failed to update participant status');
@@ -232,9 +233,9 @@ export default function OrganizerHackathonPage() {
 
   const getStatusColor = (status: string) => {
     switch (status) {
-      case 'APPROVED': return 'bg-green-100 text-green-800';
-      case 'REJECTED': return 'bg-red-100 text-red-800';
-      case 'PENDING': return 'bg-yellow-100 text-yellow-800';
+      case 'REGISTERED': return 'bg-blue-100 text-blue-800';
+      case 'CHECKED_IN': return 'bg-green-100 text-green-800';
+      case 'PENDING': // Keeping for backward compatibility
       default: return 'bg-gray-100 text-gray-800';
     }
   };
@@ -369,6 +370,7 @@ export default function OrganizerHackathonPage() {
         <Tabs defaultValue="participants" className="space-y-6">
           <TabsList>
             <TabsTrigger value="participants">Participants ({participants.length})</TabsTrigger>
+            <TabsTrigger value="blocked">Blocked</TabsTrigger>
             <TabsTrigger value="teams">Teams</TabsTrigger>
             <TabsTrigger value="judges">Judges ({judges.length})</TabsTrigger>
             <TabsTrigger value="submissions">Submissions ({submissions.length})</TabsTrigger>
@@ -451,24 +453,14 @@ export default function OrganizerHackathonPage() {
                         </div>
 
                         <div className="flex flex-col gap-2">
-                          {participant.status === 'PENDING' && (
-                            <>
-                              <Button
-                                size="sm"
-                                onClick={() => handleParticipantStatusUpdate(participant.id, 'APPROVED')}
-                              >
-                                <CheckCircle className="mr-2 h-4 w-4" />
-                                Approve
-                              </Button>
-                              <Button
-                                size="sm"
-                                variant="outline"
-                                onClick={() => handleParticipantStatusUpdate(participant.id, 'REJECTED')}
-                              >
-                                <XCircle className="mr-2 h-4 w-4" />
-                                Reject
-                              </Button>
-                            </>
+                          {participant.status !== 'CHECKED_IN' && (
+                            <Button
+                              size="sm"
+                              onClick={() => handleParticipantStatusUpdate(participant.id, 'CHECKED_IN')}
+                            >
+                              <CheckCircle className="mr-2 h-4 w-4" />
+                              Check In
+                            </Button>
                           )}
                           
                           {participant.user.resumeUrl && (
@@ -486,6 +478,10 @@ export default function OrganizerHackathonPage() {
                 ))}
               </div>
             )}
+          </TabsContent>
+
+          <TabsContent value="blocked" className="space-y-6">
+            <BlockedParticipants hackathonId={parseInt(id, 10)} />
           </TabsContent>
 
           <TabsContent value="teams" className="space-y-6">

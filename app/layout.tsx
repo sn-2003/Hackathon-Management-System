@@ -18,13 +18,6 @@ const sourceSans = Source_Sans_3({
   variable: "--font-source-sans",
 })
 
-export const metadata: Metadata = {
-  title: "HackForge - Professional Hackathon Platform",
-  description:
-    "Where innovation meets opportunity. Join hackathons, build amazing projects, and connect with the tech community.",
-    generator: 'v0.app'
-}
-
 export default function RootLayout({
   children,
 }: {

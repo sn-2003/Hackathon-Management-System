@@ -39,6 +39,7 @@ export default function HackathonsPage() {
     location: "all",
     online: "all",
   })
+  const [sortBy, setSortBy] = useState("newest")
   const [pagination, setPagination] = useState({
     page: 1,
     limit: 20,
@@ -57,6 +58,7 @@ export default function HackathonsPage() {
         page: pagination.page.toString(),
         limit: pagination.limit.toString(),
         search,
+        sort: sortBy,
         ...filters,
       })
 
@@ -78,12 +80,14 @@ export default function HackathonsPage() {
     }
   }
 
-  const formatDate = (dateString: string) => {
-    return new Date(dateString).toLocaleDateString("en-US", {
+  const formatDate = (dateString: string | Date) => {
+    if (!dateString) return 'TBD';
+    const date = new Date(dateString);
+    return date.toLocaleDateString("en-US", {
       month: "short",
       day: "numeric",
       year: "numeric",
-    })
+    });
   }
 
   const getStatusColor = (status: string) => {
@@ -144,7 +148,7 @@ export default function HackathonsPage() {
         <div className="flex items-center gap-2">
           <Calendar className="h-3 w-3" />
           <span>
-            {formatDate(hackathon.start_date)} - {formatDate(hackathon.end_date)}
+            {formatDate(hackathon.startDate)} - {formatDate(hackathon.endDate)}
           </span>
         </div>
         <div className="flex items-center gap-2">
@@ -251,14 +255,14 @@ export default function HackathonsPage() {
                   <div className="w-2 h-2 bg-primary rounded-full"></div>
                   <div>
                     <div className="font-medium text-sm">Registration Deadline</div>
-                    <div className="text-xs text-muted-foreground">{formatDate(hackathon.registration_deadline)}</div>
+                    <div className="text-xs text-muted-foreground">{formatDate(hackathon.registrationDeadline)}</div>
                   </div>
                 </div>
                 <div className="flex items-center gap-3">
                   <div className="w-2 h-2 bg-blue-500 rounded-full"></div>
                   <div>
                     <div className="font-medium text-sm">Event Start</div>
-                    <div className="text-xs text-muted-foreground">{formatDate(hackathon.start_date)}</div>
+                    <div className="text-xs text-muted-foreground">{formatDate(hackathon.startDate)}</div>
                   </div>
                 </div>
               </div>
@@ -267,7 +271,7 @@ export default function HackathonsPage() {
                   <div className="w-2 h-2 bg-amber-500 rounded-full"></div>
                   <div>
                     <div className="font-medium text-sm">Event End</div>
-                    <div className="text-xs text-muted-foreground">{formatDate(hackathon.end_date)}</div>
+                    <div className="text-xs text-muted-foreground">{formatDate(hackathon.endDate)}</div>
                   </div>
                 </div>
                 <div className="flex items-center gap-3">
@@ -361,18 +365,6 @@ export default function HackathonsPage() {
       {/* Header */}
       <div className="border-b border-border bg-card/50">
         <div className="max-w-7xl mx-auto px-6 py-6">
-          <div className="flex items-center gap-3 mb-4">
-            <div className="w-10 h-10 bg-gradient-primary rounded-xl flex items-center justify-center">
-              <Zap className="h-5 w-5 text-white" />
-            </div>
-            <div>
-              <h1 className="font-semibold text-xl text-foreground">Discover Hackathons</h1>
-              <p className="text-muted-foreground text-sm">
-                Find exciting hackathons to participate in and showcase your skills
-              </p>
-            </div>
-          </div>
-
           {/* Filters */}
           <div className="flex flex-col lg:flex-row gap-4 items-center">
             <div className="flex-1 relative">
@@ -424,6 +416,23 @@ export default function HackathonsPage() {
                   <SelectItem value="all">All Formats</SelectItem>
                   <SelectItem value="true">Online</SelectItem>
                   <SelectItem value="false">In-person</SelectItem>
+                </SelectContent>
+              </Select>
+
+              <Select
+                value={sortBy}
+                onValueChange={setSortBy}
+              >
+                <SelectTrigger className="w-40">
+                  <SelectValue placeholder="Sort by" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="newest">Newest First</SelectItem>
+                  <SelectItem value="oldest">Oldest First</SelectItem>
+                  <SelectItem value="prize_high">Prize: High to Low</SelectItem>
+                  <SelectItem value="prize_low">Prize: Low to High</SelectItem>
+                  <SelectItem value="participants_high">Most Participants</SelectItem>
+                  <SelectItem value="participants_low">Fewest Participants</SelectItem>
                 </SelectContent>
               </Select>
             </div>
