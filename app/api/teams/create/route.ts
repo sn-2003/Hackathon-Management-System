@@ -92,6 +92,8 @@ export async function POST(request: NextRequest) {
         data: {
           teamId: team.id,
           userId: user.id,
+          email: user.email,
+          name: user.fullName || 'Team Leader',
           role: "leader",
         },
       })

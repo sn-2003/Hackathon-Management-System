@@ -36,7 +36,7 @@ export default function ParticipantDashboard() {
 
   useEffect(() => {
     if (!loading) {
-      if (!user || user.role !== 'participant') {
+      if (!user || user.role !== 'PARTICIPANT') {
         router.push('/');
         return;
       }
@@ -61,11 +61,11 @@ export default function ParticipantDashboard() {
         
         // Calculate stats
         const activeHackathons = registrationsData.data.filter((r: Registration) => 
-          r.hackathon?.status === 'published' || r.hackathon?.status === 'ongoing'
+          r.hackathon?.status === 'PUBLISHED' || r.hackathon?.status === 'ONGOING'
         ).length;
         
         const completedHackathons = registrationsData.data.filter((r: Registration) => 
-          r.hackathon?.status === 'completed'
+          r.hackathon?.status === 'COMPLETED'
         ).length;
         
         setStats({
@@ -84,25 +84,33 @@ export default function ParticipantDashboard() {
 
   const getStatusColor = (status: string) => {
     switch (status) {
-      case 'approved': return 'bg-green-100 text-green-800';
-      case 'pending': return 'bg-yellow-100 text-yellow-800';
-      case 'rejected': return 'bg-red-100 text-red-800';
+      case 'APPROVED': return 'bg-green-100 text-green-800';
+      case 'PENDING': return 'bg-yellow-100 text-yellow-800';
+      case 'REJECTED': return 'bg-red-100 text-red-800';
+      case 'REGISTERED': return 'bg-blue-100 text-blue-800';
+      case 'CHECKED_IN': return 'bg-purple-100 text-purple-800';
       default: return 'bg-gray-100 text-gray-800';
     }
   };
 
   const getHackathonStatusColor = (status: string) => {
     switch (status) {
-      case 'published': return 'bg-green-100 text-green-800';
-      case 'ongoing': return 'bg-blue-100 text-blue-800';
-      case 'judging': return 'bg-yellow-100 text-yellow-800';
-      case 'completed': return 'bg-purple-100 text-purple-800';
+      case 'PUBLISHED': return 'bg-green-100 text-green-800';
+      case 'ONGOING': return 'bg-blue-100 text-blue-800';
+      case 'JUDGING': return 'bg-yellow-100 text-yellow-800';
+      case 'COMPLETED': return 'bg-purple-100 text-purple-800';
+      case 'CANCELLED': return 'bg-red-100 text-red-800';
+      case 'DRAFT': return 'bg-gray-100 text-gray-800';
       default: return 'bg-gray-100 text-gray-800';
     }
   };
 
-  const formatDate = (dateString: string) => {
-    return new Date(dateString).toLocaleDateString('en-US', {
+  const formatDate = (date: string | Date | null | undefined) => {
+    if (!date) return 'N/A';
+    const dateObj = typeof date === 'string' ? new Date(date) : date;
+    if (isNaN(dateObj.getTime())) return 'Invalid date';
+    
+    return dateObj.toLocaleDateString('en-US', {
       month: 'short',
       day: 'numeric',
       year: 'numeric'
@@ -136,7 +144,7 @@ export default function ParticipantDashboard() {
         <div className="flex justify-between items-center mb-8">
           <div>
             <h1 className="text-3xl font-bold text-gray-900">Participant Dashboard</h1>
-            <p className="text-gray-600">Welcome back, {user?.full_name}</p>
+            <p className="text-2xl font-semibold">Welcome back, {user?.fullName}</p>
           </div>
           <Button asChild size="lg">
             <Link href="/hackathons">
@@ -206,7 +214,7 @@ export default function ParticipantDashboard() {
           </TabsList>
 
           <TabsContent value="active" className="space-y-6">
-            {registrations.filter(r => r.hackathon?.status === 'published' || r.hackathon?.status === 'ongoing').length === 0 ? (
+            {registrations.filter(r => r.hackathon?.status === 'PUBLISHED' || r.hackathon?.status === 'ONGOING').length === 0 ? (
               <Card>
                 <CardContent className="text-center py-12">
                   <Trophy className="h-12 w-12 text-gray-400 mx-auto mb-4" />
@@ -223,26 +231,26 @@ export default function ParticipantDashboard() {
             ) : (
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                 {registrations
-                  .filter(r => r.hackathon?.status === 'published' || r.hackathon?.status === 'ongoing')
+                  .filter(r => r.hackathon?.status === 'PUBLISHED' || r.hackathon?.status === 'ONGOING')
                   .map((registration) => (
                     <Card key={registration.id} className="hover:shadow-lg transition-shadow">
                       <CardHeader>
                         <div className="flex justify-between items-start mb-2">
                           <div className="flex gap-2">
                             <Badge
-                              variant={registration.hackathon?.mode === 'hiring' ? 'default' : 'secondary'}
+                              variant={registration.hackathon?.mode === 'HIRING' ? 'default' : 'secondary'}
                               className="flex items-center gap-1"
                             >
-                              {registration.hackathon?.mode === 'hiring' ? <Briefcase className="h-3 w-3" /> : <Trophy className="h-3 w-3" />}
-                              {registration.hackathon?.mode === 'hiring' ? 'Hiring' : 'Innovation'}
+                              {registration.hackathon?.mode === 'HIRING' ? <Briefcase className="h-3 w-3" /> : <Trophy className="h-3 w-3" />}
+                              {registration.hackathon?.mode === 'HIRING' ? 'Hiring' : 'Innovation'}
                             </Badge>
                             <Badge className={getHackathonStatusColor(registration.hackathon?.status || '')}>
                               {registration.hackathon?.status}
                             </Badge>
                           </div>
                           <Badge className={getStatusColor(registration.status)}>
-                            {registration.status === 'approved' && <CheckCircle className="h-3 w-3 mr-1" />}
-                            {registration.status === 'pending' && <AlertCircle className="h-3 w-3 mr-1" />}
+                            {registration.status === 'APPROVED' && <CheckCircle className="h-3 w-3 mr-1" />}
+                            {registration.status === 'PENDING' && <AlertCircle className="h-3 w-3 mr-1" />}
                             {registration.status}
                           </Badge>
                         </div>
@@ -256,15 +264,15 @@ export default function ParticipantDashboard() {
                         <div className="space-y-2 text-sm text-gray-500 mb-4">
                           <div className="flex justify-between">
                             <span>Start Date:</span>
-                            <span className="font-medium">{formatDate(registration.hackathon?.start_date || '')}</span>
+                            <span className="font-medium">{formatDate(registration.hackathon?.startDate)}</span>
                           </div>
                           <div className="flex justify-between">
                             <span>End Date:</span>
-                            <span className="font-medium">{formatDate(registration.hackathon?.end_date || '')}</span>
+                            <span className="font-medium">{formatDate(registration.hackathon?.endDate)}</span>
                           </div>
                           <div className="flex justify-between">
                             <span>Participants:</span>
-                            <span className="font-medium">{registration.hackathon?.total_participants}</span>
+                            <span className="font-medium">{registration.hackathon?.totalParticipants}</span>
                           </div>
                           {registration.team && (
                             <div className="flex justify-between">
@@ -280,7 +288,7 @@ export default function ParticipantDashboard() {
                               View Details
                             </Link>
                           </Button>
-                          {registration.status === 'approved' && (
+                          {registration.status === 'APPROVED' && (
                             <Button asChild size="sm" className="flex-1">
                               <Link href={`/participant/hackathons/${registration.hackathon?.id}`}>
                                 Dashboard
@@ -296,7 +304,7 @@ export default function ParticipantDashboard() {
           </TabsContent>
 
           <TabsContent value="completed" className="space-y-6">
-            {registrations.filter(r => r.hackathon?.status === 'completed').length === 0 ? (
+            {registrations.filter(r => r.hackathon?.status === 'COMPLETED').length === 0 ? (
               <Card>
                 <CardContent className="text-center py-12">
                   <Award className="h-12 w-12 text-gray-400 mx-auto mb-4" />
@@ -307,17 +315,17 @@ export default function ParticipantDashboard() {
             ) : (
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                 {registrations
-                  .filter(r => r.hackathon?.status === 'completed')
+                  .filter(r => r.hackathon?.status === 'COMPLETED')
                   .map((registration) => (
                     <Card key={registration.id} className="hover:shadow-lg transition-shadow">
                       <CardHeader>
                         <div className="flex justify-between items-start mb-2">
                           <Badge
-                            variant={registration.hackathon?.mode === 'hiring' ? 'default' : 'secondary'}
+                            variant={registration.hackathon?.mode === 'HIRING' ? 'default' : 'secondary'}
                             className="flex items-center gap-1"
                           >
-                            {registration.hackathon?.mode === 'hiring' ? <Briefcase className="h-3 w-3" /> : <Trophy className="h-3 w-3" />}
-                            {registration.hackathon?.mode === 'hiring' ? 'Hiring' : 'Innovation'}
+                            {registration.hackathon?.mode === 'HIRING' ? <Briefcase className="h-3 w-3" /> : <Trophy className="h-3 w-3" />}
+                            {registration.hackathon?.mode === 'HIRING' ? 'Hiring' : 'Innovation'}
                           </Badge>
                           <Badge className="bg-purple-100 text-purple-800">
                             Completed
@@ -330,7 +338,7 @@ export default function ParticipantDashboard() {
                         <div className="space-y-2 text-sm text-gray-500 mb-4">
                           <div className="flex justify-between">
                             <span>Completed:</span>
-                            <span className="font-medium">{formatDate(registration.hackathon?.end_date || '')}</span>
+                            <span className="font-medium">{formatDate(registration.hackathon?.endDate)}</span>
                           </div>
                           {registration.team && (
                             <div className="flex justify-between">
@@ -376,11 +384,11 @@ export default function ParticipantDashboard() {
                         <div className="flex-1">
                           <div className="flex items-center gap-2 mb-2">
                             <Badge
-                              variant={registration.hackathon?.mode === 'hiring' ? 'default' : 'secondary'}
+                              variant={registration.hackathon?.mode === 'HIRING' ? 'default' : 'secondary'}
                               className="flex items-center gap-1"
                             >
-                              {registration.hackathon?.mode === 'hiring' ? <Briefcase className="h-3 w-3" /> : <Trophy className="h-3 w-3" />}
-                              {registration.hackathon?.mode === 'hiring' ? 'Hiring' : 'Innovation'}
+                              {registration.hackathon?.mode === 'HIRING' ? <Briefcase className="h-3 w-3" /> : <Trophy className="h-3 w-3" />}
+                              {registration.hackathon?.mode === 'HIRING' ? 'Hiring' : 'Innovation'}
                             </Badge>
                             <Badge className={getHackathonStatusColor(registration.hackathon?.status || '')}>
                               {registration.hackathon?.status}
@@ -392,7 +400,7 @@ export default function ParticipantDashboard() {
                           <h3 className="text-lg font-semibold mb-1">{registration.hackathon?.title}</h3>
                           <p className="text-gray-600 mb-2">{registration.hackathon?.description}</p>
                           <div className="flex items-center gap-4 text-sm text-gray-500">
-                            <span>Registered: {formatDate(registration.registered_at)}</span>
+                            <span>Registered: {formatDate(registration.registeredAt)}</span>
                             {registration.team && <span>Team: {registration.team.name}</span>}
                           </div>
                         </div>
@@ -402,7 +410,7 @@ export default function ParticipantDashboard() {
                               View
                             </Link>
                           </Button>
-                          {registration.status === 'approved' && registration.hackathon?.status !== 'completed' && (
+                          {registration.status === 'APPROVED' && registration.hackathon?.status !== 'COMPLETED' && (
                             <Button asChild size="sm">
                               <Link href={`/participant/hackathons/${registration.hackathon?.id}`}>
                                 Dashboard

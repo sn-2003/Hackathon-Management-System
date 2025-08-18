@@ -60,7 +60,6 @@ export async function POST(request: NextRequest) {
           data: {
             scores,
             feedback,
-            totalScore: Object.values(scores).reduce((sum: number, val: any) => sum + val, 0),
           },
         })
       } else {
@@ -70,7 +69,6 @@ export async function POST(request: NextRequest) {
             judgeId: submission.hackathon.judges[0].id,
             scores,
             feedback,
-            totalScore: Object.values(scores).reduce((sum: number, val: any) => sum + val, 0),
           },
         })
       }

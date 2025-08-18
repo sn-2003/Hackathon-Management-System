@@ -1,7 +1,30 @@
-import { NextResponse } from "next/server"
+import { NextResponse, type NextRequest } from "next/server"
 import { prisma } from "@/lib/prisma"
 import { getUserFromRequest } from "@/lib/auth"
-import { UserRole, type Prisma } from "@prisma/client"
+import { UserRole } from "@prisma/client"
+
+// Define the type for the blocked participant where input
+type BlockedParticipantWhereInput = {
+  hackathonId: number
+  userId?: number
+}
+
+// Extend the Prisma client to include the blockedParticipant model
+type PrismaClientWithBlockedParticipant = typeof prisma & {
+  blockedParticipant: {
+    findFirst: (args: { where: BlockedParticipantWhereInput }) => Promise<any>
+    update: (args: { where: { id: number }, data: any, include: any }) => Promise<any>
+    create: (args: { data: any, include: any }) => Promise<any>
+    deleteMany: (args: { where: BlockedParticipantWhereInput }) => Promise<any>
+    findMany: (args: { 
+      where: BlockedParticipantWhereInput, 
+      include: any,
+      orderBy?: Array<{ [key: string]: 'asc' | 'desc' }>
+    }) => Promise<any[]>
+  }
+}
+
+const prismaWithBlockedParticipant = prisma as unknown as PrismaClientWithBlockedParticipant
 
 type BlockParticipantData = {
   userId: number
@@ -15,7 +38,7 @@ export async function POST(
   { params }: { params: { id: string } }
 ) {
   try {
-    const user = await getUserFromRequest(request.headers)
+    const user = await getUserFromRequest(request as unknown as NextRequest)
     if (!user) {
       return NextResponse.json({ error: "Authentication required" }, { status: 401 })
     }
@@ -46,14 +69,14 @@ export async function POST(
     }
 
     // Check if user is already blocked
-    const existingBlock = await prisma.blockedParticipant.findFirst({
+    const existingBlock = await prismaWithBlockedParticipant.blockedParticipant.findFirst({
       where: {
         hackathonId,
         userId
       }
     })
 
-    const blockData: Prisma.BlockedParticipantCreateInput = {
+    const blockData = {
       hackathon: { connect: { id: hackathonId } },
       user: { connect: { id: userId } },
       blockedByUser: { connect: { id: user.id } },
@@ -64,7 +87,7 @@ export async function POST(
     }
 
     const blockedParticipant = existingBlock
-      ? await prisma.blockedParticipant.update({
+      ? await prismaWithBlockedParticipant.blockedParticipant.update({
           where: { id: existingBlock.id },
           data: blockData,
           include: {
@@ -83,7 +106,7 @@ export async function POST(
             }
           }
         })
-      : await prisma.blockedParticipant.create({
+: await prismaWithBlockedParticipant.blockedParticipant.create({
           data: blockData,
           include: {
             user: {
@@ -121,7 +144,7 @@ export async function DELETE(
   { params }: { params: { id: string } }
 ) {
   try {
-    const user = await getUserFromRequest(request.headers)
+    const user = await getUserFromRequest(request as unknown as NextRequest)
     if (!user) {
       return NextResponse.json({ error: "Authentication required" }, { status: 401 })
     }
@@ -149,7 +172,7 @@ export async function DELETE(
     }
 
     // Unblock the participant
-    await prisma.blockedParticipant.deleteMany({
+    await prismaWithBlockedParticipant.blockedParticipant.deleteMany({
       where: {
         hackathonId,
         userId: parseInt(userId, 10)
@@ -175,7 +198,7 @@ export async function GET(
   { params }: { params: { id: string } }
 ) {
   try {
-    const user = await getUserFromRequest(request.headers)
+    const user = await getUserFromRequest(request as unknown as NextRequest)
     if (!user) {
       return NextResponse.json({ error: "Authentication required" }, { status: 401 })
     }
@@ -199,7 +222,7 @@ export async function GET(
     }
 
     // Build the where clause
-    const where: Prisma.BlockedParticipantWhereInput = { hackathonId }
+    const where: BlockedParticipantWhereInput = { hackathonId }
     
     // If userId is provided, only get that specific user's block status
     if (userId) {
@@ -207,9 +230,14 @@ export async function GET(
     }
 
     // Get blocked participants
-    const blockedParticipants = await prisma.blockedParticipant.findMany({
+    const blockedParticipants = await prismaWithBlockedParticipant.blockedParticipant.findMany({
       where,
-      include: {
+      orderBy: [
+      {
+        createdAt: 'desc'
+      }
+    ],
+    include: {
         user: {
           select: {
             id: true,
@@ -225,20 +253,27 @@ export async function GET(
           }
         }
       },
-      orderBy: { blockedAt: 'desc' }
     })
 
     // If userId was provided, return just that user's block status or null
     if (userId) {
+      const response = blockedParticipants.map(blocked => ({
+        ...blocked,
+        blockedAt: blocked.blockedAt?.toISOString()
+      }))
       return NextResponse.json({
         success: true,
-        data: blockedParticipants[0] || null
+        data: response[0] || null
       })
     }
 
+    const response = blockedParticipants.map(blocked => ({
+      ...blocked,
+      blockedAt: blocked.blockedAt?.toISOString()
+    }))
     return NextResponse.json({
       success: true,
-      data: blockedParticipants
+      data: response
     })
 
   } catch (error) {

@@ -15,6 +15,8 @@ import {
   Download,
   PieChart,
   Target,
+  CheckCircle,
+  AlertTriangle,
   Award,
   Clock,
   MapPin,

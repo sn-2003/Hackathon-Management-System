@@ -551,12 +551,12 @@ export default function JudgeHackathonPage() {
                   </CardHeader>
                   <CardContent className="space-y-6">
                     {hackathon.judgingCriteria &&
-                      Object.entries(hackathon.judgingCriteria).map(([criteria, weight]) => (
+                      (Object.entries(hackathon.judgingCriteria) as [string, number][]).map(([criteria, weight]) => (
                         <div key={criteria} className="space-y-3">
                           <div className="flex justify-between items-center">
                             <Label className="capitalize text-base font-medium">{criteria.replace("_", " ")}</Label>
                             <Badge variant="outline" className="text-xs">
-                              {weight}% weight
+                              {weight.toString()}% weight
                             </Badge>
                           </div>
                           <div className="flex items-center space-x-4">
@@ -567,7 +567,7 @@ export default function JudgeHackathonPage() {
                               step="0.1"
                               value={scores[criteria] || 0}
                               onChange={(e) =>
-                                setScores((prev) => ({ ...prev, [criteria]: Number.parseFloat(e.target.value) || 0 }))
+                                setScores((prev: Record<string, number>) => ({ ...prev, [criteria]: Number.parseFloat(e.target.value) || 0 }))
                               }
                               className="w-24"
                             />

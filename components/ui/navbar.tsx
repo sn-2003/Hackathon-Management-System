@@ -108,14 +108,14 @@ export function Navbar() {
                           <User className="h-4 w-4 text-white" />
                         </div>
                         <div className="text-left">
-                          <p className="text-sm font-medium text-gray-900">{user.full_name}</p>
+                          <p className="text-sm font-medium text-gray-900">{user.fullName}</p>
                           <p className="text-xs text-gray-500 capitalize">{user.role}</p>
                         </div>
                       </Button>
                     </DropdownMenuTrigger>
                     <DropdownMenuContent align="end" className="w-64">
                       <div className="px-3 py-2">
-                        <p className="text-sm font-medium">{user.full_name}</p>
+                        <p className="text-sm font-medium">{user.fullName}</p>
                         <p className="text-xs text-muted-foreground capitalize">{user.role}</p>
                       </div>
                       <DropdownMenuSeparator />
@@ -155,7 +155,7 @@ export function Navbar() {
                             <User className="h-6 w-6 text-white" />
                           </div>
                           <div>
-                            <p className="font-medium text-gray-900">{user.full_name}</p>
+                            <p className="font-medium text-gray-900">{user.fullName}</p>
                             <p className="text-sm text-gray-500 capitalize">{user.role}</p>
                           </div>
                         </div>

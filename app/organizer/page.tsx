@@ -33,10 +33,10 @@ export default function OrganizerDashboard() {
   const router = useRouter()
   const [hackathons, setHackathons] = useState<Hackathon[]>([])
   const [stats, setStats] = useState({
-    total_hackathons: 0,
-    total_participants: 0,
-    active_hackathons: 0,
-    total_submissions: 0,
+    totalHackathons: 0,
+    totalParticipants: 0,
+    activeHackathons: 0,
+    totalSubmissions: 0,
   })
   const [loadingData, setLoadingData] = useState(true)
 
@@ -67,19 +67,22 @@ export default function OrganizerDashboard() {
 
         // Calculate stats
         const totalParticipants = hackathonsData.data.reduce(
-          (sum: number, h: Hackathon) => sum + h.total_participants,
+          (sum: number, h: Hackathon) => sum + (h.totalParticipants || 0),
           0,
         )
         const activeHackathons = hackathonsData.data.filter(
-          (h: Hackathon) => h.status === "published" || h.status === "ongoing",
+          (h: Hackathon) => h.status === "PUBLISHED" || h.status === "ONGOING",
         ).length
-        const totalSubmissions = hackathonsData.data.reduce((sum: number, h: Hackathon) => sum + h.total_submissions, 0)
+        const totalSubmissions = hackathonsData.data.reduce(
+          (sum: number, h: Hackathon) => sum + (h.totalSubmissions || 0), 
+          0
+        )
 
         setStats({
-          total_hackathons: hackathonsData.data.length,
-          total_participants: totalParticipants,
-          active_hackathons: activeHackathons,
-          total_submissions: totalSubmissions,
+          totalHackathons: hackathonsData.data.length,
+          totalParticipants: totalParticipants,
+          activeHackathons: activeHackathons,
+          totalSubmissions: totalSubmissions,
         })
       }
     } catch (error) {
@@ -91,22 +94,23 @@ export default function OrganizerDashboard() {
 
   const getStatusColor = (status: string) => {
     switch (status) {
-      case "draft":
+      case "DRAFT":
         return "bg-slate-50 text-slate-700 border-slate-200"
-      case "published":
+      case "PUBLISHED":
         return "bg-emerald-50 text-emerald-700 border-emerald-200"
-      case "ongoing":
+      case "ONGOING":
         return "bg-blue-50 text-blue-700 border-blue-200"
-      case "judging":
+      case "JUDGING":
         return "bg-amber-50 text-amber-700 border-amber-200"
-      case "completed":
+      case "COMPLETED":
         return "bg-purple-50 text-purple-700 border-purple-200"
       default:
         return "bg-slate-50 text-slate-700 border-slate-200"
     }
   }
 
-  const formatDate = (dateString: string) => {
+  const formatDate = (dateString?: string | Date | null) => {
+    if (!dateString) return 'Not set'
     return new Date(dateString).toLocaleDateString("en-US", {
       month: "short",
       day: "numeric",
@@ -115,9 +119,11 @@ export default function OrganizerDashboard() {
   }
 
   const getHackathonProgress = (hackathon: Hackathon) => {
+    if (!hackathon.startDate || !hackathon.endDate) return 0
+    
     const now = new Date()
-    const start = new Date(hackathon.start_date)
-    const end = new Date(hackathon.end_date)
+    const start = new Date(hackathon.startDate)
+    const end = new Date(hackathon.endDate)
 
     if (now < start) return 0
     if (now > end) return 100
@@ -166,7 +172,7 @@ export default function OrganizerDashboard() {
                 </div>
                 <div>
                   <h1 className="font-playfair font-bold text-4xl text-foreground">Organizer Dashboard</h1>
-                  <p className="text-xl text-muted-foreground">Welcome back, {user?.full_name}</p>
+                  <p className="text-xl text-muted-foreground">Welcome back, {user?.fullName}</p>
                 </div>
               </div>
             </div>
@@ -188,7 +194,7 @@ export default function OrganizerDashboard() {
               <div className="flex items-center justify-between">
                 <div>
                   <p className="text-sm font-medium text-muted-foreground mb-1">Total Hackathons</p>
-                  <p className="text-3xl font-bold text-foreground">{stats.total_hackathons}</p>
+                  <p className="text-3xl font-bold text-foreground">{stats.totalHackathons}</p>
                   <p className="text-xs text-muted-foreground mt-1">All time events</p>
                 </div>
                 <div className="w-12 h-12 bg-primary/10 rounded-xl flex items-center justify-center">
@@ -203,7 +209,7 @@ export default function OrganizerDashboard() {
               <div className="flex items-center justify-between">
                 <div>
                   <p className="text-sm font-medium text-muted-foreground mb-1">Total Participants</p>
-                  <p className="text-3xl font-bold text-foreground">{stats.total_participants}</p>
+                  <p className="text-3xl font-bold text-foreground">{stats.totalParticipants}</p>
                   <p className="text-xs text-emerald-600 mt-1 flex items-center gap-1">
                     <TrendingUp className="h-3 w-3" />
                     Growing community
@@ -221,7 +227,7 @@ export default function OrganizerDashboard() {
               <div className="flex items-center justify-between">
                 <div>
                   <p className="text-sm font-medium text-muted-foreground mb-1">Active Events</p>
-                  <p className="text-3xl font-bold text-foreground">{stats.active_hackathons}</p>
+                  <p className="text-3xl font-bold text-foreground">{stats.activeHackathons}</p>
                   <p className="text-xs text-muted-foreground mt-1">Currently running</p>
                 </div>
                 <div className="w-12 h-12 bg-emerald-500/10 rounded-xl flex items-center justify-center">
@@ -236,7 +242,7 @@ export default function OrganizerDashboard() {
               <div className="flex items-center justify-between">
                 <div>
                   <p className="text-sm font-medium text-muted-foreground mb-1">Total Submissions</p>
-                  <p className="text-3xl font-bold text-foreground">{stats.total_submissions}</p>
+                  <p className="text-3xl font-bold text-foreground">{stats.totalSubmissions}</p>
                   <p className="text-xs text-muted-foreground mt-1">Projects submitted</p>
                 </div>
                 <div className="w-12 h-12 bg-amber-500/10 rounded-xl flex items-center justify-center">
@@ -291,23 +297,23 @@ export default function OrganizerDashboard() {
                       <div className="flex justify-between items-start mb-3">
                         <div className="flex gap-2">
                           <Badge
-                            variant={hackathon.mode === "hiring" ? "default" : "secondary"}
+                            variant={hackathon.mode === "HIRING" ? "default" : "secondary"}
                             className="flex items-center gap-1 px-2 py-1"
                           >
-                            {hackathon.mode === "hiring" ? (
+                            {hackathon.mode === "HIRING" ? (
                               <Briefcase className="h-3 w-3" />
                             ) : (
                               <Trophy className="h-3 w-3" />
                             )}
-                            {hackathon.mode === "hiring" ? "Hiring" : "Innovation"}
+                            {hackathon.mode === "HIRING" ? "Hiring" : "Innovation"}
                           </Badge>
                           <Badge className={cn("px-2 py-1 border text-xs", getStatusColor(hackathon.status))}>
                             {hackathon.status}
                           </Badge>
                         </div>
-                        {hackathon.prize_pool && (
+                        {hackathon.prizePool && (
                           <div className="text-sm font-semibold text-emerald-600">
-                            ${hackathon.prize_pool.toLocaleString()}
+                            ${hackathon.prizePool.toLocaleString()}
                           </div>
                         )}
                       </div>
@@ -317,7 +323,7 @@ export default function OrganizerDashboard() {
 
                     <CardContent className="space-y-4">
                       {/* Progress Bar for Ongoing Events */}
-                      {hackathon.status === "ongoing" && (
+                      {hackathon.status === "ONGOING" && (
                         <div className="space-y-2">
                           <div className="flex justify-between text-sm">
                             <span className="text-muted-foreground">Progress</span>
@@ -330,15 +336,15 @@ export default function OrganizerDashboard() {
                       {/* Stats Grid */}
                       <div className="grid grid-cols-2 gap-4">
                         <div className="text-center p-3 bg-accent/5 rounded-lg border">
-                          <div className="text-lg font-bold text-foreground">{hackathon.total_participants}</div>
+                          <div className="text-lg font-bold text-foreground">{hackathon.totalParticipants}</div>
                           <div className="text-xs text-muted-foreground">Participants</div>
                         </div>
                         <div className="text-center p-3 bg-accent/5 rounded-lg border">
-                          <div className="text-lg font-bold text-foreground">{hackathon.total_teams || 0}</div>
+                          <div className="text-lg font-bold text-foreground">{hackathon.totalTeams || 0}</div>
                           <div className="text-xs text-muted-foreground">Teams</div>
                         </div>
                         <div className="text-center p-3 bg-accent/5 rounded-lg border">
-                          <div className="text-lg font-bold text-foreground">{hackathon.total_submissions || 0}</div>
+                          <div className="text-lg font-bold text-foreground">{hackathon.totalSubmissions || 0}</div>
                           <div className="text-xs text-muted-foreground">Submissions</div>
                         </div>
                         <div className="text-center p-3 bg-accent/5 rounded-lg border">
@@ -351,11 +357,11 @@ export default function OrganizerDashboard() {
                       <div className="space-y-2 text-sm">
                         <div className="flex items-center gap-2 text-muted-foreground">
                           <Calendar className="h-3 w-3" />
-                          <span>Starts: {formatDate(hackathon.start_date)}</span>
+                          <span>Starts: {formatDate(hackathon.startDate)}</span>
                         </div>
                         <div className="flex items-center gap-2 text-muted-foreground">
                           <Clock className="h-3 w-3" />
-                          <span>Ends: {formatDate(hackathon.end_date)}</span>
+                          <span>Ends: {formatDate(hackathon.endDate)}</span>
                         </div>
                       </div>
 
@@ -400,7 +406,7 @@ export default function OrganizerDashboard() {
                           <div className="flex-1">
                             <p className="font-medium line-clamp-1 text-sm">{hackathon.title}</p>
                             <p className="text-xs text-muted-foreground">
-                              {hackathon.total_participants} participants • {hackathon.total_submissions} submissions
+                              {hackathon.totalParticipants} participants • {hackathon.totalSubmissions} submissions
                             </p>
                           </div>
                           <Badge className={cn("text-xs", getStatusColor(hackathon.status))}>{hackathon.status}</Badge>
@@ -409,16 +415,16 @@ export default function OrganizerDashboard() {
                           <div className="flex justify-between text-xs text-muted-foreground">
                             <span>Engagement</span>
                             <span>
-                              {hackathon.total_participants > 0
-                                ? Math.round((hackathon.total_submissions / hackathon.total_participants) * 100)
+                              {hackathon.totalParticipants > 0
+                                ? Math.round((hackathon.totalSubmissions / hackathon.totalParticipants) * 100)
                                 : 0}
                               %
                             </span>
                           </div>
                           <Progress
                             value={
-                              hackathon.total_participants > 0
-                                ? (hackathon.total_submissions / hackathon.total_participants) * 100
+                              hackathon.totalParticipants > 0
+                                ? (hackathon.totalSubmissions / hackathon.totalParticipants) * 100
                                 : 0
                             }
                             className="h-2"
@@ -444,7 +450,7 @@ export default function OrganizerDashboard() {
                     {hackathons.slice(0, 4).map((hackathon, index) => (
                       <div key={hackathon.id} className="flex items-start gap-3">
                         <div className="w-8 h-8 bg-primary/10 rounded-full flex items-center justify-center flex-shrink-0">
-                          {hackathon.mode === "hiring" ? (
+                          {hackathon.mode === "HIRING" ? (
                             <Briefcase className="h-4 w-4 text-primary" />
                           ) : (
                             <Trophy className="h-4 w-4 text-primary" />
@@ -453,9 +459,9 @@ export default function OrganizerDashboard() {
                         <div className="flex-1 min-w-0">
                           <p className="text-sm font-medium line-clamp-1">{hackathon.title}</p>
                           <p className="text-xs text-muted-foreground">
-                            {hackathon.total_participants} participants joined
+                            {hackathon.totalParticipants} participants joined
                           </p>
-                          <p className="text-xs text-muted-foreground">{formatDate(hackathon.start_date)}</p>
+                          <p className="text-xs text-muted-foreground">{formatDate(hackathon.startDate)}</p>
                         </div>
                       </div>
                     ))}

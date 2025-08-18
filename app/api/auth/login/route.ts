@@ -49,11 +49,19 @@ export async function POST(request: NextRequest) {
         return NextResponse.json({ error: "Invalid email or password" }, { status: 401 })
       }
 
-      // Remove password hash from user object
-      const { passwordHash, ...userWithoutPassword } = user
+      // Create a minimal user object with only the fields needed for token generation
+      const tokenUser = {
+        id: user.id,
+        email: user.email,
+        role: user.role,
+        fullName: user.fullName,
+      }
 
       // Generate JWT token
-      const token = generateToken(userWithoutPassword)
+      const token = generateToken(tokenUser)
+      
+      // Remove password hash from the user object we'll return
+      const { passwordHash: _, ...userWithoutPassword } = user
 
       return NextResponse.json({
         success: true,

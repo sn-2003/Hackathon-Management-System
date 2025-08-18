@@ -61,19 +61,21 @@ export default function HackathonDetailPage() {
           const hackathon = data.data
           setHackathon({
             ...hackathon,
-            start_date: hackathon.startDate,
-            end_date: hackathon.endDate,
-            registration_deadline: hackathon.registrationDeadline,
-            submission_deadline: hackathon.submissionDeadline,
-            max_team_size: hackathon.maxTeamSize,
-            min_team_size: hackathon.minTeamSize,
-            is_online: hackathon.isOnline,
-            prize_pool: hackathon.prizePool,
-            company_profile: hackathon.companyProfile,
-            judging_criteria: hackathon.judgingCriteria,
-            required_skills: hackathon.requiredSkills || [],
-            job_roles: hackathon.jobRoles || [],
-            ...hackathon,
+            // Use the camelCase properties directly from the API response
+            startDate: hackathon.startDate,
+            endDate: hackathon.endDate,
+            registrationDeadline: hackathon.registrationDeadline,
+            submissionDeadline: hackathon.submissionDeadline,
+            maxTeamSize: hackathon.maxTeamSize,
+            minTeamSize: hackathon.minTeamSize,
+            isOnline: hackathon.isOnline,
+            prizePool: hackathon.prizePool,
+            companyProfile: hackathon.companyProfile,
+            judgingCriteria: hackathon.judgingCriteria,
+            requiredSkills: hackathon.requiredSkills || [],
+            jobRoles: hackathon.jobRoles || [],
+            totalParticipants: hackathon.totalParticipants || 0,
+            totalSubmissions: hackathon.totalSubmissions || 0
           })
         } else {
           console.error("Error fetching hackathon:", data.error)
@@ -221,7 +223,7 @@ export default function HackathonDetailPage() {
 
     if (!isRegisterableStatus) return false
 
-    const deadline = hackathon.registration_deadline || hackathon.registrationDeadline
+    const deadline = hackathon.registrationDeadline
     if (!deadline) return true
 
     const now = new Date()
@@ -239,7 +241,7 @@ export default function HackathonDetailPage() {
 
     if (!isApproved || !isOngoing) return false
 
-    const deadline = hackathon.submission_deadline || hackathon.submissionDeadline
+    const deadline = hackathon.submissionDeadline
     if (!deadline) return true
 
     const now = new Date()
@@ -252,9 +254,9 @@ export default function HackathonDetailPage() {
     if (!hackathon) return null
 
     const now = new Date()
-    const registrationDeadline = new Date(hackathon.registration_deadline || hackathon.registrationDeadline)
-    const startDate = new Date(hackathon.start_date || hackathon.startDate)
-    const endDate = new Date(hackathon.end_date || hackathon.endDate)
+    const registrationDeadline = new Date(hackathon.registrationDeadline)
+    const startDate = new Date(hackathon.startDate)
+    const endDate = new Date(hackathon.endDate)
 
     if (now < registrationDeadline) {
       const diff = registrationDeadline.getTime() - now.getTime()
@@ -333,11 +335,11 @@ export default function HackathonDetailPage() {
           {/* Status and Type Badges */}
           <div className="flex flex-wrap items-center gap-3">
             <Badge
-              variant={hackathon.mode === "hiring" ? "default" : "secondary"}
+              variant={hackathon.mode === "HIRING" ? "default" : "secondary"}
               className="flex items-center gap-2 px-3 py-1.5 text-sm font-medium"
             >
-              {hackathon.mode === "hiring" ? <Briefcase className="h-4 w-4" /> : <Trophy className="h-4 w-4" />}
-              {hackathon.mode === "hiring" ? "Hiring Hackathon" : "Innovation Hackathon"}
+              {hackathon.mode === "HIRING" ? <Briefcase className="h-4 w-4" /> : <Trophy className="h-4 w-4" />}
+              {hackathon.mode === "HIRING" ? "Hiring Hackathon" : "Innovation Hackathon"}
             </Badge>
             <Badge className={cn("px-3 py-1.5 border text-sm font-medium", getStatusColor(hackathon.status))}>
               {hackathon.status}
@@ -429,10 +431,10 @@ export default function HackathonDetailPage() {
                 )}
 
                 {/* Prize Pool */}
-                {hackathon.prize_pool && (
+                {hackathon.prizePool && (
                   <div className="text-center">
                     <div className="text-3xl font-bold text-emerald-600 mb-1">
-                      ${hackathon.prize_pool.toLocaleString()}
+                      ${hackathon.prizePool.toLocaleString()}
                     </div>
                     <div className="text-sm text-muted-foreground">Total Prize Pool</div>
                   </div>
@@ -441,24 +443,24 @@ export default function HackathonDetailPage() {
                 {/* Stats Grid */}
                 <div className="grid grid-cols-2 gap-3">
                   <div className="text-center p-3 bg-card rounded-lg border">
-                    <div className="text-lg font-bold text-foreground">{hackathon.total_participants}</div>
+                    <div className="text-lg font-bold text-foreground">{hackathon.totalParticipants}</div>
                     <div className="text-xs text-muted-foreground">Participants</div>
                   </div>
                   <div className="text-center p-3 bg-card rounded-lg border">
                     <div className="text-lg font-bold text-foreground">
-                      {Math.ceil((new Date(hackathon.end_date).getTime() - new Date(hackathon.start_date).getTime()) / (1000 * 60 * 60 * 24))}
+                      {Math.ceil((new Date(hackathon.endDate).getTime() - new Date(hackathon.startDate).getTime()) / (1000 * 60 * 60 * 24))}
                     </div>
                     <div className="text-xs text-muted-foreground">Days</div>
                   </div>
                   <div className="text-center p-3 bg-card rounded-lg border col-span-2">
                     <div className="flex items-center justify-center gap-2 mb-1">
-                      {hackathon.is_online ? <Globe className="h-4 w-4" /> : <MapPin className="h-4 w-4" />}
+                      {hackathon.isOnline ? <Globe className="h-4 w-4" /> : <MapPin className="h-4 w-4" />}
                       <span className="font-bold text-foreground">
-                        {hackathon.is_online ? "Online" : "In-Person"}
+                        {hackathon.isOnline ? "Online" : "In-Person"}
                       </span>
                     </div>
                     <div className="text-xs text-muted-foreground truncate">
-                      {hackathon.is_online ? "Join from anywhere" : hackathon.location}
+                      {hackathon.isOnline ? "Join from anywhere" : hackathon.location}
                     </div>
                   </div>
                 </div>
@@ -467,7 +469,7 @@ export default function HackathonDetailPage() {
                 <div className="text-center p-3 bg-muted/50 rounded-lg">
                   <div className="font-semibold mb-1">Team Size</div>
                   <div className="text-sm text-muted-foreground">
-                    {hackathon.min_team_size} - {hackathon.max_team_size} members
+                    {hackathon.minTeamSize} - {hackathon.maxTeamSize} members
                   </div>
                 </div>
               </CardContent>
@@ -503,7 +505,7 @@ export default function HackathonDetailPage() {
                     <Building className="h-5 w-5 text-white" />
                   </div>
                   <div className="min-w-0 flex-1">
-                    <div className="font-semibold truncate">{hackathon.organizer?.full_name || 'Event Organizer'}</div>
+                    <div className="font-semibold truncate">{hackathon.organizer?.fullName || 'Event Organizer'}</div>
                     <div className="text-sm text-muted-foreground">Organizer</div>
                   </div>
                 </div>
@@ -544,13 +546,13 @@ export default function HackathonDetailPage() {
                         <div className="min-w-0 flex-1">
                           <div className="font-semibold mb-1">Duration</div>
                           <div className="text-sm text-muted-foreground">
-                            {formatDateShort(hackathon.start_date)} - {formatDateShort(hackathon.end_date)}
+                            {formatDateShort(hackathon.startDate)} - {formatDateShort(hackathon.endDate)}
                           </div>
                         </div>
                       </div>
                       <div className="flex items-start gap-3">
                         <div className="w-10 h-10 bg-primary/10 rounded-lg flex items-center justify-center flex-shrink-0">
-                          {hackathon.is_online ? (
+                          {hackathon.isOnline ? (
                             <Globe className="h-5 w-5 text-primary" />
                           ) : (
                             <MapPin className="h-5 w-5 text-primary" />
@@ -559,7 +561,7 @@ export default function HackathonDetailPage() {
                         <div className="min-w-0 flex-1">
                           <div className="font-semibold mb-1">Location</div>
                           <div className="text-sm text-muted-foreground">
-                            {hackathon.is_online ? "Online Event" : hackathon.location}
+                            {hackathon.isOnline ? "Online Event" : hackathon.location}
                           </div>
                         </div>
                       </div>
@@ -572,7 +574,7 @@ export default function HackathonDetailPage() {
                         <div className="min-w-0 flex-1">
                           <div className="font-semibold mb-1">Team Size</div>
                           <div className="text-sm text-muted-foreground">
-                            {hackathon.min_team_size} - {hackathon.max_team_size} members
+                            {hackathon.minTeamSize} - {hackathon.maxTeamSize} members
                           </div>
                         </div>
                       </div>
@@ -593,7 +595,7 @@ export default function HackathonDetailPage() {
               </Card>
 
               {/* Required Skills */}
-              {hackathon.required_skills && hackathon.required_skills.length > 0 && (
+              {hackathon.requiredSkills && hackathon.requiredSkills.length > 0 && (
                 <Card>
                   <CardHeader>
                     <CardTitle className="flex items-center gap-2">
@@ -603,7 +605,7 @@ export default function HackathonDetailPage() {
                   </CardHeader>
                   <CardContent>
                     <div className="flex flex-wrap gap-2">
-                      {hackathon.required_skills.map((skill, index) => (
+                      {hackathon.requiredSkills.map((skill, index) => (
                         <Badge key={index} variant="outline" className="px-3 py-1 text-xs">
                           {skill}
                         </Badge>
@@ -629,7 +631,7 @@ export default function HackathonDetailPage() {
                       <div className="flex-1">
                         <div className="font-semibold">Registration Deadline</div>
                         <div className="text-sm text-muted-foreground">
-                          {formatDate(hackathon.registration_deadline)}
+                          {formatDate(hackathon.registrationDeadline)}
                         </div>
                       </div>
                     </div>
@@ -638,7 +640,7 @@ export default function HackathonDetailPage() {
                       <div className="flex-1">
                         <div className="font-semibold">Event Start</div>
                         <div className="text-sm text-muted-foreground">
-                          {formatDate(hackathon.start_date)}
+                          {formatDate(hackathon.startDate)}
                         </div>
                       </div>
                     </div>
@@ -647,7 +649,7 @@ export default function HackathonDetailPage() {
                       <div className="flex-1">
                         <div className="font-semibold">Event End</div>
                         <div className="text-sm text-muted-foreground">
-                          {formatDate(hackathon.end_date)}
+                          {formatDate(hackathon.endDate)}
                         </div>
                       </div>
                     </div>
@@ -657,7 +659,7 @@ export default function HackathonDetailPage() {
             </div>
 
             {/* Rules & Details Section */}
-            {(hackathon.rules || hackathon.judging_criteria) && (
+            {(hackathon.rules || hackathon.judgingCriteria) && (
               <div className="space-y-6">
                 <h2 className="text-xl font-bold text-foreground mb-4 flex items-center gap-2">
                   <Shield className="h-5 w-5" />
@@ -680,7 +682,7 @@ export default function HackathonDetailPage() {
                   </Card>
                 )}
 
-                {hackathon.judging_criteria && (
+                {hackathon.judgingCriteria && (
                   <Card>
                     <CardHeader>
                       <CardTitle className="flex items-center gap-2">
@@ -690,7 +692,7 @@ export default function HackathonDetailPage() {
                     </CardHeader>
                     <CardContent>
                       <div className="space-y-4">
-                        {Object.entries(hackathon.judging_criteria as Record<string, number>).map(
+                        {Object.entries(hackathon.judgingCriteria as Record<string, number>).map(
                           ([criteria, weight]) => (
                             <div key={criteria} className="space-y-2">
                               <div className="flex justify-between items-center">
@@ -713,7 +715,7 @@ export default function HackathonDetailPage() {
             {/* Tracks/Jobs Section */}
             <div className="space-y-6">
               <h2 className="text-xl font-bold text-foreground mb-4 flex items-center gap-2">
-                {hackathon.mode === "hiring" ? (
+                {hackathon.mode === "HIRING" ? (
                   <>
                     <Briefcase className="h-5 w-5" />
                     Available Positions
@@ -726,7 +728,7 @@ export default function HackathonDetailPage() {
                 )}
               </h2>
 
-              {hackathon.mode === "hiring" ? (
+              {hackathon.mode === "HIRING" ? (
                 <div className="space-y-6">
                   <Card>
                     <CardHeader>
@@ -736,15 +738,15 @@ export default function HackathonDetailPage() {
                       </CardTitle>
                     </CardHeader>
                     <CardContent>
-                      {hackathon.company_profile ? (
-                        <p className="text-muted-foreground leading-relaxed">{hackathon.company_profile}</p>
+                      {hackathon.companyProfile ? (
+                        <p className="text-muted-foreground leading-relaxed">{hackathon.companyProfile}</p>
                       ) : (
                         <p className="text-muted-foreground">No company profile available.</p>
                       )}
                     </CardContent>
                   </Card>
 
-                  {hackathon.job_roles && hackathon.job_roles.length > 0 && (
+                  {hackathon.jobRoles && hackathon.jobRoles.length > 0 && (
                     <Card>
                       <CardHeader>
                         <CardTitle className="flex items-center gap-2">
@@ -754,7 +756,7 @@ export default function HackathonDetailPage() {
                       </CardHeader>
                       <CardContent>
                         <div className="grid sm:grid-cols-2 gap-3">
-                          {hackathon.job_roles.map((role, index) => (
+                          {hackathon.jobRoles.map((role, index) => (
                             <div
                               key={index}
                               className="flex items-center gap-3 p-4 border rounded-lg hover:bg-accent/50 transition-colors"
@@ -823,8 +825,8 @@ export default function HackathonDetailPage() {
           {hackathon && (
             <RegistrationForm
               hackathonId={hackathon.id}
-              maxTeamSize={hackathon.max_team_size}
-              minTeamSize={hackathon.min_team_size}
+              maxTeamSize={hackathon.maxTeamSize}
+              minTeamSize={hackathon.minTeamSize}
               onSuccess={handleRegistrationSuccess}
               onCancel={() => setShowRegistrationForm(false)}
             />

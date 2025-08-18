@@ -51,14 +51,17 @@ export async function POST(request: NextRequest) {
           passwordHash: hashedPassword,
           fullName: full_name,
           role: role.toUpperCase() as UserRole,
-          bio,
-          githubUrl: github_url,
-          linkedinUrl: linkedin_url,
-          portfolioUrl: portfolio_url,
-          location,
-          phone,
-          university,
-          experienceLevel: experience_level,
+          bio: bio || null,
+          githubUrl: github_url || null,
+          linkedinUrl: linkedin_url || null,
+          portfolioUrl: portfolio_url || null,
+          resumeUrl: null, // Initialize with null, can be updated later
+          skills: [], // Initialize empty skills array
+          location: location || null,
+          phone: phone || null,
+          university: university || null,
+          experienceLevel: experience_level || null,
+          updatedAt: new Date(), // Add updatedAt field
         },
         select: {
           id: true,

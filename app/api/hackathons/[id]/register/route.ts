@@ -158,11 +158,24 @@ export async function POST(request: NextRequest, { params }: { params: { id: str
         // For team registration, add team members
         if (registrationType === "TEAM" && team) {
           for (const member of teamMembers) {
+            // Get user details for the team member
+            const memberUser = await prisma.user.findUnique({
+              where: { id: member.userId },
+              select: { email: true, fullName: true }
+            });
+
+            if (!memberUser) {
+              throw new Error(`User with ID ${member.userId} not found`);
+            }
+
             await prisma.teamMember.create({
               data: {
                 teamId: team.id,
-                userId: user.id, // This should be updated when member accepts invitation
+                userId: member.userId,
+                email: memberUser.email,
+                name: memberUser.fullName,
                 role: "member",
+                invitedById: user.id,
               },
             })
           }

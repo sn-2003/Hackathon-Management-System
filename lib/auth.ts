@@ -1,7 +1,16 @@
 import jwt from "jsonwebtoken"
 import bcrypt from "bcryptjs"
 import type { NextRequest } from "next/server"
-import type { User as UserType } from "@/lib/types"
+import type { User, UserRole } from "@prisma/client"
+
+declare module 'jsonwebtoken' {
+  interface JwtPayload {
+    id: number;
+    email: string;
+    role: string;
+    fullName: string;
+  }
+}
 
 const JWT_SECRET = process.env.JWT_SECRET || "your-secret-key"
 
@@ -13,13 +22,21 @@ export const verifyPassword = async (password: string, hashedPassword: string): 
   return await bcrypt.compare(password, hashedPassword)
 }
 
-export const generateToken = (user: UserType): string => {
+// Define a minimal user type for token generation
+type TokenUser = {
+  id: number;
+  email: string;
+  role: UserRole;
+  fullName: string;
+}
+
+export const generateToken = (user: TokenUser): string => {
   return jwt.sign(
     {
       id: user.id,
       email: user.email,
       role: user.role,
-      full_name: user.full_name,
+      fullName: user.fullName,
     },
     JWT_SECRET,
     { expiresIn: "7d" },

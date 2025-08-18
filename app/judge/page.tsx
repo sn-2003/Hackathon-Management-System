@@ -18,16 +18,16 @@ export default function JudgeDashboard() {
   const router = useRouter()
   const [judgeAssignments, setJudgeAssignments] = useState<Judge[]>([])
   const [stats, setStats] = useState({
-    total_assignments: 0,
-    active_hackathons: 0,
-    completed_evaluations: 0,
-    pending_evaluations: 0,
+    totalAssignments: 0,
+    activeHackathons: 0,
+    completedEvaluations: 0,
+    pendingEvaluations: 0,
   })
   const [loadingData, setLoadingData] = useState(true)
 
   useEffect(() => {
     if (!loading) {
-      if (!user || user.role !== "judge") {
+      if (!user || user.role !== 'JUDGE') {
         router.push("/")
         return
       }
@@ -52,14 +52,14 @@ export default function JudgeDashboard() {
 
         // Calculate stats
         const activeHackathons = assignmentsData.data.filter(
-          (j: Judge) => j.hackathon?.status === "ongoing" || j.hackathon?.status === "judging",
+          (j: Judge) => j.hackathon?.status === 'ONGOING' || j.hackathon?.status === 'JUDGING',
         ).length
 
         setStats({
-          total_assignments: assignmentsData.data.length,
-          active_hackathons: activeHackathons,
-          completed_evaluations: 0, // TODO: Calculate based on scores
-          pending_evaluations: 0, // TODO: Calculate based on submissions
+          totalAssignments: assignmentsData.data.length,
+          activeHackathons: activeHackathons,
+          completedEvaluations: 0, // TODO: Calculate based on scores
+          pendingEvaluations: 0, // TODO: Calculate based on submissions
         })
       }
     } catch (error) {
@@ -71,21 +71,23 @@ export default function JudgeDashboard() {
 
   const getStatusColor = (status: string) => {
     switch (status) {
-      case "published":
+      case 'PUBLISHED':
         return "bg-emerald-50 text-emerald-700 border-emerald-200"
-      case "ongoing":
+      case 'ONGOING':
         return "bg-blue-50 text-blue-700 border-blue-200"
-      case "judging":
+      case 'JUDGING':
         return "bg-amber-50 text-amber-700 border-amber-200"
-      case "completed":
+      case 'COMPLETED':
         return "bg-purple-50 text-purple-700 border-purple-200"
       default:
         return "bg-slate-50 text-slate-700 border-slate-200"
     }
   }
 
-  const formatDate = (dateString: string) => {
-    return new Date(dateString).toLocaleDateString("en-US", {
+  const formatDate = (dateString: string | Date | null | undefined) => {
+    if (!dateString) return 'N/A';
+    const date = typeof dateString === 'string' ? new Date(dateString) : dateString;
+    return date.toLocaleDateString("en-US", {
       month: "short",
       day: "numeric",
       year: "numeric",
@@ -135,7 +137,7 @@ export default function JudgeDashboard() {
                 </div>
                 <div>
                   <h1 className="font-playfair font-bold text-4xl text-foreground">Judge Dashboard</h1>
-                  <p className="text-xl text-muted-foreground">Welcome back, {user?.full_name}</p>
+                  <p className="text-xl text-muted-foreground">Welcome back, {user?.fullName || 'Judge'}</p>
                 </div>
               </div>
               <div className="flex items-center gap-2">
@@ -144,7 +146,7 @@ export default function JudgeDashboard() {
                   Expert Judge
                 </Badge>
                 <Badge variant="outline" className="px-3 py-1">
-                  {stats.active_hackathons} Active Assignments
+                  {stats.activeHackathons} Active Assignments
                 </Badge>
               </div>
             </div>
@@ -160,7 +162,7 @@ export default function JudgeDashboard() {
               <div className="flex items-center justify-between">
                 <div>
                   <p className="text-sm font-medium text-muted-foreground mb-1">Total Assignments</p>
-                  <p className="text-3xl font-bold text-foreground">{stats.total_assignments}</p>
+                  <p className="text-3xl font-bold text-foreground">{stats.totalAssignments}</p>
                   <p className="text-xs text-muted-foreground mt-1">All time hackathons</p>
                 </div>
                 <div className="w-12 h-12 bg-purple-500/10 rounded-xl flex items-center justify-center">
@@ -175,7 +177,7 @@ export default function JudgeDashboard() {
               <div className="flex items-center justify-between">
                 <div>
                   <p className="text-sm font-medium text-muted-foreground mb-1">Active Hackathons</p>
-                  <p className="text-3xl font-bold text-foreground">{stats.active_hackathons}</p>
+                  <p className="text-3xl font-bold text-foreground">{stats.activeHackathons}</p>
                   <p className="text-xs text-emerald-600 mt-1 flex items-center gap-1">
                     <TrendingUp className="h-3 w-3" />
                     Ready to judge
@@ -193,7 +195,7 @@ export default function JudgeDashboard() {
               <div className="flex items-center justify-between">
                 <div>
                   <p className="text-sm font-medium text-muted-foreground mb-1">Completed Evaluations</p>
-                  <p className="text-3xl font-bold text-foreground">{stats.completed_evaluations}</p>
+                  <div className="text-3xl font-bold">{stats.completedEvaluations}</div>
                   <p className="text-xs text-muted-foreground mt-1">Projects scored</p>
                 </div>
                 <div className="w-12 h-12 bg-emerald-500/10 rounded-xl flex items-center justify-center">
@@ -208,7 +210,7 @@ export default function JudgeDashboard() {
               <div className="flex items-center justify-between">
                 <div>
                   <p className="text-sm font-medium text-muted-foreground mb-1">Pending Evaluations</p>
-                  <p className="text-3xl font-bold text-foreground">{stats.pending_evaluations}</p>
+                  <p className="text-3xl font-bold text-foreground">{stats.pendingEvaluations}</p>
                   <p className="text-xs text-muted-foreground mt-1">Awaiting review</p>
                 </div>
                 <div className="w-12 h-12 bg-amber-500/10 rounded-xl flex items-center justify-center">
@@ -234,7 +236,7 @@ export default function JudgeDashboard() {
           </TabsList>
 
           <TabsContent value="active" className="space-y-8">
-            {judgeAssignments.filter((j) => j.hackathon?.status === "ongoing" || j.hackathon?.status === "judging")
+            {judgeAssignments.filter((j) => j.hackathon?.status === 'ONGOING' || j.hackathon?.status === 'JUDGING')
               .length === 0 ? (
               <Card className="border-2 border-dashed border-border">
                 <CardContent className="text-center py-16">
@@ -251,22 +253,22 @@ export default function JudgeDashboard() {
             ) : (
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                 {judgeAssignments
-                  .filter((j) => j.hackathon?.status === "ongoing" || j.hackathon?.status === "judging")
+                  .filter((j) => j.hackathon?.status === 'ONGOING' || j.hackathon?.status === 'JUDGING')
                   .map((assignment) => (
                     <Card key={assignment.id} className="hover:shadow-lg transition-all duration-200 border-2">
                       <CardHeader className="pb-4">
                         <div className="flex justify-between items-start mb-3">
                           <div className="flex gap-2">
                             <Badge
-                              variant={assignment.hackathon?.mode === "hiring" ? "default" : "secondary"}
+                              variant={assignment.hackathon?.mode === 'HIRING' ? "default" : "secondary"}
                               className="flex items-center gap-1 px-2 py-1"
                             >
-                              {assignment.hackathon?.mode === "hiring" ? (
+                              {assignment.hackathon?.mode === 'HIRING' ? (
                                 <Briefcase className="h-3 w-3" />
                               ) : (
                                 <Trophy className="h-3 w-3" />
                               )}
-                              {assignment.hackathon?.mode === "hiring" ? "Hiring" : "Innovation"}
+                              {assignment.hackathon?.mode === 'HIRING' ? "Hiring" : "Innovation"}
                             </Badge>
                             <Badge
                               className={cn(
@@ -277,7 +279,7 @@ export default function JudgeDashboard() {
                               {assignment.hackathon?.status}
                             </Badge>
                           </div>
-                          {assignment.hackathon?.status === "judging" && (
+                          {assignment.hackathon?.status === 'JUDGING' && (
                             <Badge className="bg-amber-100 text-amber-800 border-amber-200 text-xs">
                               <Clock className="h-3 w-3 mr-1" />
                               Judging Phase
@@ -292,7 +294,7 @@ export default function JudgeDashboard() {
 
                       <CardContent className="space-y-4">
                         {/* Progress Bar for Judging */}
-                        {assignment.hackathon?.status === "judging" && (
+                        {assignment.hackathon?.status === 'JUDGING' && (
                           <div className="space-y-2">
                             <div className="flex justify-between text-sm">
                               <span className="text-muted-foreground">Judging Progress</span>
@@ -306,34 +308,41 @@ export default function JudgeDashboard() {
                         <div className="grid grid-cols-2 gap-3">
                           <div className="text-center p-3 bg-accent/5 rounded-lg border">
                             <div className="text-lg font-bold text-foreground">
-                              {assignment.hackathon?.total_submissions || 0}
+                              {stats.activeHackathons}
                             </div>
                             <div className="text-xs text-muted-foreground">Submissions</div>
                           </div>
                           <div className="text-center p-3 bg-accent/5 rounded-lg border">
                             <div className="text-lg font-bold text-foreground">
-                              {assignment.hackathon?.total_participants || 0}
+                              {stats.activeHackathons}
                             </div>
                             <div className="text-xs text-muted-foreground">Participants</div>
                           </div>
                         </div>
 
                         {/* Expertise Areas */}
-                        {assignment.expertise_areas && assignment.expertise_areas.length > 0 && (
+                        {assignment.expertiseAreas && assignment.expertiseAreas.length > 0 && (
                           <div className="space-y-2">
                             <p className="text-sm font-medium text-muted-foreground">Your Expertise</p>
                             <div className="flex flex-wrap gap-1">
-                              {assignment.expertise_areas.slice(0, 3).map((area, index) => (
+                              {assignment.expertiseAreas?.map((area: string, index: number) => (
                                 <Badge key={index} variant="outline" className="text-xs">
                                   {area}
                                 </Badge>
                               ))}
-                              {assignment.expertise_areas.length > 3 && (
+                              {assignment.expertiseAreas.length > 3 && (
                                 <Badge variant="outline" className="text-xs">
-                                  +{assignment.expertise_areas.length - 3}
+                                  +{assignment.expertiseAreas.length - 3}
                                 </Badge>
                               )}
                             </div>
+                            {assignment.expertiseAreas.length > 2 ? (
+                              `${assignment.expertiseAreas[0]}, ${assignment.expertiseAreas[1]} +${
+                                assignment.expertiseAreas.length - 2
+                              } more`
+                            ) : (
+                              assignment.expertiseAreas?.join(", ") || "N/A"
+                            )}
                           </div>
                         )}
 
@@ -341,11 +350,11 @@ export default function JudgeDashboard() {
                         <div className="space-y-2 text-sm">
                           <div className="flex items-center gap-2 text-muted-foreground">
                             <Calendar className="h-3 w-3" />
-                            <span>Assigned: {formatDate(assignment.assigned_at)}</span>
+                            <span>Assigned: {formatDate(assignment.assignedAt)}</span>
                           </div>
                           <div className="flex items-center gap-2 text-muted-foreground">
                             <Clock className="h-3 w-3" />
-                            <span>Ends: {formatDate(assignment.hackathon?.end_date || "")}</span>
+                            <span>Ends: {formatDate(assignment.hackathon?.endDate)}</span>
                           </div>
                         </div>
 
@@ -354,7 +363,7 @@ export default function JudgeDashboard() {
                           <Button asChild size="sm" variant="outline" className="flex-1 bg-transparent">
                             <Link href={`/hackathons/${assignment.hackathon?.id}`}>View Details</Link>
                           </Button>
-                          {assignment.hackathon?.status === "judging" && (
+                          {assignment.hackathon?.status === 'JUDGING' && (
                             <Button
                               asChild
                               size="sm"
@@ -375,7 +384,7 @@ export default function JudgeDashboard() {
           </TabsContent>
 
           <TabsContent value="completed" className="space-y-8">
-            {judgeAssignments.filter((j) => j.hackathon?.status === "completed").length === 0 ? (
+            {judgeAssignments.filter((j) => j.hackathon?.status === 'COMPLETED').length === 0 ? (
               <Card className="border-2 border-dashed border-border">
                 <CardContent className="text-center py-16">
                   <div className="w-16 h-16 bg-purple-500/10 rounded-full flex items-center justify-center mx-auto mb-6">
@@ -392,21 +401,21 @@ export default function JudgeDashboard() {
             ) : (
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                 {judgeAssignments
-                  .filter((j) => j.hackathon?.status === "completed")
+                  .filter((j) => j.hackathon?.status === 'COMPLETED')
                   .map((assignment) => (
                     <Card key={assignment.id} className="hover:shadow-lg transition-all duration-200 border-2">
                       <CardHeader>
                         <div className="flex justify-between items-start mb-2">
                           <Badge
-                            variant={assignment.hackathon?.mode === "hiring" ? "default" : "secondary"}
+                            variant={assignment.hackathon?.mode === 'HIRING' ? "default" : "secondary"}
                             className="flex items-center gap-1"
                           >
-                            {assignment.hackathon?.mode === "hiring" ? (
+                            {assignment.hackathon?.mode === 'HIRING' ? (
                               <Briefcase className="h-3 w-3" />
                             ) : (
                               <Trophy className="h-3 w-3" />
                             )}
-                            {assignment.hackathon?.mode === "hiring" ? "Hiring" : "Innovation"}
+                            {assignment.hackathon?.mode === 'HIRING' ? "Hiring" : "Innovation"}
                           </Badge>
                           <Badge className="bg-purple-50 text-purple-700 border-purple-200">Completed</Badge>
                         </div>
@@ -419,11 +428,11 @@ export default function JudgeDashboard() {
                         <div className="space-y-2 text-sm text-muted-foreground mb-4">
                           <div className="flex justify-between">
                             <span>Completed:</span>
-                            <span className="font-medium">{formatDate(assignment.hackathon?.end_date || "")}</span>
+                            <span className="font-medium">{user?.fullName || 'User'}</span>
                           </div>
                           <div className="flex justify-between">
                             <span>Submissions Judged:</span>
-                            <span className="font-medium">{assignment.hackathon?.total_submissions}</span>
+                            <span className="font-medium">{assignment.hackathon?.totalSubmissions}</span>
                           </div>
                         </div>
 
@@ -462,15 +471,15 @@ export default function JudgeDashboard() {
                         <div className="flex-1">
                           <div className="flex items-center gap-2 mb-3">
                             <Badge
-                              variant={assignment.hackathon?.mode === "hiring" ? "default" : "secondary"}
+                              variant={assignment.hackathon?.mode === 'HIRING' ? "default" : "secondary"}
                               className="flex items-center gap-1"
                             >
-                              {assignment.hackathon?.mode === "hiring" ? (
+                              {assignment.hackathon?.mode === 'HIRING' ? (
                                 <Briefcase className="h-3 w-3" />
                               ) : (
                                 <Trophy className="h-3 w-3" />
                               )}
-                              {assignment.hackathon?.mode === "hiring" ? "Hiring" : "Innovation"}
+                              {assignment.hackathon?.mode === 'HIRING' ? "Hiring" : "Innovation"}
                             </Badge>
                             <Badge className={cn("border text-xs", getStatusColor(assignment.hackathon?.status || ""))}>
                               {assignment.hackathon?.status}
@@ -479,14 +488,14 @@ export default function JudgeDashboard() {
                           <h3 className="font-playfair text-xl font-semibold mb-2">{assignment.hackathon?.title}</h3>
                           <p className="text-muted-foreground mb-3">{assignment.hackathon?.description}</p>
                           <div className="flex items-center gap-6 text-sm text-muted-foreground">
-                            <span>Assigned: {formatDate(assignment.assigned_at)}</span>
-                            <span>Submissions: {assignment.hackathon?.total_submissions}</span>
-                            <span>Participants: {assignment.hackathon?.total_participants}</span>
+                            <span>Assigned: {formatDate(assignment.assignedAt)}</span>
+                            <span>Submissions: {assignment.hackathon?.totalSubmissions}</span>
+                            <span>Participants: {assignment.hackathon?.totalParticipants}</span>
                           </div>
-                          {assignment.expertise_areas && assignment.expertise_areas.length > 0 && (
+                          {assignment.expertiseAreas && assignment.expertiseAreas.length > 0 && (
                             <div className="mt-3">
                               <div className="flex flex-wrap gap-1">
-                                {assignment.expertise_areas.map((area, index) => (
+                                {assignment.expertiseAreas.map((area: string, index: number) => (
                                   <Badge key={index} variant="outline" className="text-xs">
                                     {area}
                                   </Badge>
@@ -499,7 +508,7 @@ export default function JudgeDashboard() {
                           <Button asChild size="sm" variant="outline" className="bg-transparent">
                             <Link href={`/hackathons/${assignment.hackathon?.id}`}>View</Link>
                           </Button>
-                          {assignment.hackathon?.status === "judging" && (
+                          {assignment.hackathon?.status === 'JUDGING' && (
                             <Button
                               asChild
                               size="sm"

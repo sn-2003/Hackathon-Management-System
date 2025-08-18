@@ -18,7 +18,9 @@ import { Plus, X, User, Users, ArrowRight, ArrowLeft, Loader2, CheckCircle, Zap,
 import { cn } from "@/lib/utils"
 
 const formSchema = z.object({
-  registrationType: z.enum(["INDIVIDUAL", "TEAM"]),
+  registrationType: z.enum(["INDIVIDUAL", "TEAM"], {
+    required_error: "Please select a registration type",
+  }),
   teamName: z.string().optional(),
   teamMembers: z
     .array(
@@ -27,6 +29,7 @@ const formSchema = z.object({
         name: z.string().min(2, "Name too short"),
       }),
     )
+    .default([])
     .optional(),
   motivation: z.string().min(10, "Please provide more details about your motivation"),
   skills: z.array(z.string()).min(1, "Select at least one skill"),
@@ -81,13 +84,16 @@ export function RegistrationForm({
   ]
 
   const form = useForm<FormValues>({
-    resolver: zodResolver(formSchema),
+    resolver: zodResolver(formSchema) as any, // Type assertion to handle the resolver type
     defaultValues: {
       registrationType: "INDIVIDUAL",
       teamMembers: [],
       skills: [],
       previousHackathons: 0,
       optedForHiring: false,
+      githubUrl: "",
+      linkedinUrl: "",
+      motivation: "",
     },
   })
 

@@ -1,6 +1,6 @@
 import { prisma } from '@/lib/prisma';
 import { hashPassword } from '@/lib/auth';
-import { UserRole, HackathonMode, HackathonStatus, RegistrationStatus } from '@prisma/client';
+import { UserRole, HackathonMode, HackathonStatus, RegistrationStatus, TeamMemberStatus } from '@prisma/client';
 
 export const seedDatabase = async () => {
   try {
@@ -239,19 +239,27 @@ export const seedDatabase = async () => {
     });
 
     // Add team members
+    const participant1 = createdUsers[5];
     await prisma.teamMember.create({
       data: {
         teamId: team.id,
-        userId: createdUsers[5].id, // participant1
-        role: 'leader'
+        userId: participant1.id,
+        email: participant1.email,
+        name: participant1.fullName,
+        role: 'leader',
+        status: TeamMemberStatus.ACCEPTED
       }
     });
 
+    const participant2 = createdUsers[6];
     await prisma.teamMember.create({
       data: {
         teamId: team.id,
-        userId: createdUsers[6].id, // participant2
-        role: 'developer'
+        userId: participant2.id,
+        email: participant2.email,
+        name: participant2.fullName,
+        role: 'developer',
+        status: TeamMemberStatus.ACCEPTED
       }
     });
 

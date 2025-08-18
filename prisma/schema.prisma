@@ -100,7 +100,7 @@ model BlockedParticipant {
   createdAt       DateTime  @default(now()) @map("created_at")
   
   // Relations
-  hackathon       Hackathon @relation(fields: [hackathonId], references: [id])
+  hackathon       Hackathon @relation(fields: [hackathonId], references: [id], onDelete: Cascade)
   user            User      @relation("BlockedParticipant", fields: [userId], references: [id])
   blockedBy       User      @relation("BlockedByUser", fields: [blockedById], references: [id])
   

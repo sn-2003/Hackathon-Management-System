@@ -49,6 +49,33 @@ export default function OrganizerHackathonPage() {
   const [loading, setLoading] = useState(true);
   const [showAddJudge, setShowAddJudge] = useState(false);
   const [judgeEmail, setJudgeEmail] = useState('');
+
+  const exportAnalytics = async (type: string) => {
+    try {
+      const token = localStorage.getItem('token');
+      const response = await fetch(`/api/organizer/hackathons/${id}/export?type=${type}`, {
+        headers: { 'Authorization': `Bearer ${token}` }
+      });
+      
+      if (response.ok) {
+        const blob = await response.blob();
+        const url = window.URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `${type}_export_${new Date().toISOString().split('T')[0]}.csv`;
+        document.body.appendChild(a);
+        a.click();
+        window.URL.revokeObjectURL(url);
+        document.body.removeChild(a);
+        toast.success(`${type} data exported successfully`);
+      } else {
+        toast.error(`Failed to export ${type} data`);
+      }
+    } catch (error) {
+      console.error(`Error exporting ${type}:`, error);
+      toast.error(`Failed to export ${type} data`);
+    }
+  };
   const [expertiseAreas, setExpertiseAreas] = useState('');
 
   useEffect(() => {

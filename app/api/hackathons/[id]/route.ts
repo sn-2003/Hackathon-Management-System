@@ -79,7 +79,7 @@ export async function GET(request: NextRequest, { params }: { params: { id: stri
       console.error("Prisma error:", prismaError)
       return NextResponse.json({ error: "Database error" }, { status: 500 })
     }
-  } catch (error) {
+  } catch (error: unknown) {
     console.error("Error fetching hackathon:", error)
     return NextResponse.json({ error: "Internal server error" }, { status: 500 })
   }
@@ -191,22 +191,24 @@ export async function PUT(request: NextRequest, { params }: { params: { id: stri
         success: true,
         data: updatedHackathon,
       })
-    } catch (prismaError) {
+    } catch (prismaError: unknown) {
       console.error("Prisma error:", prismaError)
+      const errorMessage = prismaError instanceof Error ? prismaError.message : 'Unknown database error';
       return NextResponse.json(
         {
           error: "Database error",
-          details: prismaError.message,
+          details: errorMessage,
         },
         { status: 500 },
       )
     }
-  } catch (error) {
+  } catch (error: unknown) {
     console.error("Error updating hackathon:", error)
+    const errorMessage = error instanceof Error ? error.message : 'Unknown error';
     return NextResponse.json(
       {
         error: "Internal server error",
-        details: error.message,
+        details: errorMessage,
       },
       { status: 500 },
     )
@@ -255,7 +257,7 @@ export async function DELETE(request: NextRequest, { params }: { params: { id: s
       console.error("Prisma error:", prismaError)
       return NextResponse.json({ error: "Database error" }, { status: 500 })
     }
-  } catch (error) {
+  } catch (error: unknown) {
     console.error("Error deleting hackathon:", error)
     return NextResponse.json({ error: "Internal server error" }, { status: 500 })
   }
