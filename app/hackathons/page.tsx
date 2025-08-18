@@ -10,22 +10,22 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Separator } from "@/components/ui/separator"
 import { ScrollArea } from "@/components/ui/scroll-area"
 import {
-  Calendar,
-  MapPin,
-  Users,
-  DollarSign,
-  Search,
-  ArrowRight,
-  Trophy,
-  Briefcase,
-  Zap,
-  Star,
-  Building,
-  Globe,
-  Target,
   Award,
+  Briefcase,
+  Building,
+  Calendar,
+  DollarSign,
+  Globe,
+  MapPin,
+  Search,
+  Star,
+  Target,
+  Trophy,
+  Users,
+  Zap,
+  ArrowRight,
 } from "lucide-react"
-import type { Hackathon } from "@/lib/types"
+import type { Hackathon, HackathonMode } from "@/lib/types"
 import { cn } from "@/lib/utils"
 
 export default function HackathonsPage() {
@@ -105,8 +105,8 @@ export default function HackathonsPage() {
     }
   }
 
-  const getModeIcon = (mode: string) => {
-    return mode === "hiring" ? <Briefcase className="h-4 w-4" /> : <Trophy className="h-4 w-4" />
+  const getModeIcon = (mode: HackathonMode) => {
+    return mode === 'HIRING' ? <Briefcase className="h-4 w-4" /> : <Trophy className="h-4 w-4" />
   }
 
   const HackathonListItem = ({ hackathon, isSelected }: { hackathon: Hackathon; isSelected: boolean }) => (
@@ -120,18 +120,18 @@ export default function HackathonsPage() {
       <div className="flex items-start justify-between mb-3">
         <div className="flex gap-2">
           <Badge
-            variant={hackathon.mode === "hiring" ? "default" : "secondary"}
+            variant={hackathon.mode === 'HIRING' ? "default" : "secondary"}
             className="flex items-center gap-1 text-xs"
           >
             {getModeIcon(hackathon.mode)}
-            {hackathon.mode === "hiring" ? "Hiring" : "Innovation"}
+            {hackathon.mode === 'HIRING' ? "Hiring" : "Innovation"}
           </Badge>
           <Badge className={cn("text-xs border", getStatusColor(hackathon.status))}>{hackathon.status}</Badge>
         </div>
-        {hackathon.prize_pool && (
+        {hackathon.prizePool && (
           <div className="flex items-center text-emerald-600 text-xs font-medium">
             <DollarSign className="h-3 w-3" />
-            {hackathon.prize_pool.toLocaleString()}
+            {hackathon.prizePool.toLocaleString()}
           </div>
         )}
       </div>
@@ -143,7 +143,7 @@ export default function HackathonsPage() {
       <div className="space-y-1 text-xs text-muted-foreground">
         <div className="flex items-center gap-2">
           <Building className="h-3 w-3" />
-          <span>By {hackathon.organizer?.full_name}</span>
+          <span>By {hackathon.organizer?.fullName}</span>
         </div>
         <div className="flex items-center gap-2">
           <Calendar className="h-3 w-3" />
@@ -152,12 +152,12 @@ export default function HackathonsPage() {
           </span>
         </div>
         <div className="flex items-center gap-2">
-          {hackathon.is_online ? <Globe className="h-3 w-3" /> : <MapPin className="h-3 w-3" />}
-          <span>{hackathon.is_online ? "Online" : hackathon.location}</span>
+          {hackathon.isOnline ? <Globe className="h-3 w-3" /> : <MapPin className="h-3 w-3" />}
+          <span>{hackathon.isOnline ? "Online" : hackathon.location}</span>
         </div>
         <div className="flex items-center gap-2">
           <Users className="h-3 w-3" />
-          <span>{hackathon.total_participants} participants</span>
+          <span>{hackathon.totalParticipants} participants</span>
         </div>
       </div>
 
@@ -185,11 +185,11 @@ export default function HackathonsPage() {
         <div className="mb-6">
           <div className="flex items-center gap-3 mb-4">
             <Badge
-              variant={hackathon.mode === "hiring" ? "default" : "secondary"}
+              variant={hackathon.mode === 'HIRING' ? "default" : "secondary"}
               className="flex items-center gap-2 px-3 py-1"
             >
               {getModeIcon(hackathon.mode)}
-              {hackathon.mode === "hiring" ? "Hiring Hackathon" : "Innovation Hackathon"}
+              {hackathon.mode === 'HIRING' ? "Hiring Hackathon" : "Innovation Hackathon"}
             </Badge>
             <Badge className={cn("px-3 py-1 border", getStatusColor(hackathon.status))}>{hackathon.status}</Badge>
           </div>
@@ -201,12 +201,12 @@ export default function HackathonsPage() {
           <div className="flex items-center gap-4 text-xs text-muted-foreground mb-6">
             <div className="flex items-center gap-2">
               <Building className="h-4 w-4" />
-              <span>Organized by {hackathon.organizer?.full_name}</span>
+              <span>Organized by {hackathon.organizer?.fullName}</span>
             </div>
             <Separator orientation="vertical" className="h-4" />
             <div className="flex items-center gap-2">
               <Users className="h-4 w-4" />
-              <span>{hackathon.total_participants} participants</span>
+              <span>{hackathon.totalParticipants} participants</span>
             </div>
           </div>
 
@@ -221,16 +221,16 @@ export default function HackathonsPage() {
         {/* Quick Stats */}
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
           <Card className="text-center p-3">
-            <div className="text-lg font-semibold text-primary mb-1">{hackathon.total_participants}</div>
+            <div className="text-lg font-semibold text-primary mb-1">{hackathon.totalParticipants}</div>
             <div className="text-xs text-muted-foreground">Participants</div>
           </Card>
           <Card className="text-center p-3">
-            <div className="text-lg font-semibold text-primary mb-1">{hackathon.total_teams || 0}</div>
+            <div className="text-lg font-semibold text-primary mb-1">{hackathon.totalTeams || 0}</div>
             <div className="text-xs text-muted-foreground">Teams</div>
           </Card>
-          {hackathon.prize_pool && (
+          {hackathon.prizePool && (
             <Card className="text-center p-3">
-              <div className="text-lg font-semibold text-emerald-600 mb-1">${hackathon.prize_pool.toLocaleString()}</div>
+              <div className="text-lg font-semibold text-emerald-600 mb-1">${hackathon.prizePool?.toLocaleString()}</div>
               <div className="text-xs text-muted-foreground">Prize Pool</div>
             </Card>
           )}
@@ -279,7 +279,7 @@ export default function HackathonsPage() {
                   <div>
                     <div className="font-medium text-sm">Format</div>
                     <div className="text-xs text-muted-foreground">
-                      {hackathon.is_online ? "Online Event" : hackathon.location}
+                      {hackathon.isOnline ? "Online Event" : hackathon.location}
                     </div>
                   </div>
                 </div>
@@ -301,7 +301,7 @@ export default function HackathonsPage() {
               <div>
                 <div className="font-medium mb-1 text-sm">Team Size</div>
                 <div className="text-muted-foreground text-xs">
-                  {hackathon.min_team_size} - {hackathon.max_team_size} members
+                  {hackathon.minTeamSize} - {hackathon.maxTeamSize} members
                 </div>
               </div>
               {hackathon.theme && (
@@ -337,7 +337,7 @@ export default function HackathonsPage() {
         )}
 
         {/* Required Skills */}
-        {hackathon.required_skills && hackathon.required_skills.length > 0 && (
+        {hackathon.requiredSkills && hackathon.requiredSkills.length > 0 && (
           <Card>
             <CardHeader className="pb-3">
               <CardTitle className="flex items-center gap-2 text-base">
@@ -347,7 +347,7 @@ export default function HackathonsPage() {
             </CardHeader>
             <CardContent className="pt-0">
               <div className="flex flex-wrap gap-2">
-                {hackathon.required_skills.map((skill, index) => (
+                {hackathon.requiredSkills?.map((skill: string, index: number) => (
                   <Badge key={index} variant="outline" className="px-2 py-1 text-xs">
                     {skill}
                   </Badge>

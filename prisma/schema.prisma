@@ -91,6 +91,23 @@ model Hackathon {
   @@map("hackathons")
 }
 
+model BlockedParticipant {
+  id               Int       @id @default(autoincrement())
+  hackathonId      Int       @map("hackathon_id")
+  userId           Int       @map("user_id")
+  blockedById      Int       @map("blocked_by_id")
+  reason          String?
+  createdAt       DateTime  @default(now()) @map("created_at")
+  
+  // Relations
+  hackathon       Hackathon @relation(fields: [hackathonId], references: [id])
+  user            User      @relation("BlockedParticipant", fields: [userId], references: [id])
+  blockedBy       User      @relation("BlockedByUser", fields: [blockedById], references: [id])
+  
+  @@unique([hackathonId, userId])
+  @@map("blocked_participants")
+}
+
 model Team {
   id          Int      @id @default(autoincrement())
   hackathonId Int      @map("hackathon_id")
@@ -322,8 +339,11 @@ enum HackathonStatus {
 }
 
 enum RegistrationStatus {
+  PENDING
   REGISTERED
   CHECKED_IN
+  APPROVED
+  REJECTED
   
   @@map("registration_status")
 }
