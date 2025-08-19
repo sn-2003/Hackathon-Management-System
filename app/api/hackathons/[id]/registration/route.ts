@@ -4,14 +4,23 @@ import { getUserFromRequest } from "@/lib/auth"
 
 export async function POST(request: NextRequest, { params }: { params: { id: string } }) {
   try {
-    const user = getUserFromRequest(request)
+    // Ensure params is resolved
+    const resolvedParams = await Promise.resolve(params);
+    
+    const user = getUserFromRequest(request);
     if (!user) {
-      return NextResponse.json({ error: "Authentication required" }, { status: 401 })
+      return NextResponse.json(
+        { error: "Authentication required" }, 
+        { status: 401 }
+      );
     }
 
-    const hackathonId = Number.parseInt(params.id)
+    const hackathonId = Number.parseInt(resolvedParams.id);
     if (isNaN(hackathonId)) {
-      return NextResponse.json({ error: "Invalid hackathon ID" }, { status: 400 })
+      return NextResponse.json(
+        { error: "Invalid hackathon ID" }, 
+        { status: 400 }
+      );
     }
 
     const { motivation, opted_for_hiring, experience_description } = await request.json()
@@ -124,20 +133,23 @@ export async function POST(request: NextRequest, { params }: { params: { id: str
 
 export async function GET(request: NextRequest, { params }: { params: { id: string } }) {
   try {
-    const user = getUserFromRequest(request)
+    // Ensure params is resolved
+    const resolvedParams = await Promise.resolve(params);
+    
+    const user = getUserFromRequest(request);
     if (!user) {
-      return NextResponse.json({ error: "Authentication required" }, { status: 401 })
+      return NextResponse.json(
+        { error: "Authentication required" }, 
+        { status: 401 }
+      );
     }
 
-    const hackathonId = Number.parseInt(params.id)
+    const hackathonId = Number.parseInt(resolvedParams.id);
     if (isNaN(hackathonId)) {
       return NextResponse.json(
-        {
-          success: false,
-          error: "Invalid hackathon ID",
-        },
-        { status: 400 },
-      )
+        { error: "Invalid hackathon ID" }, 
+        { status: 400 }
+      );
     }
 
     try {

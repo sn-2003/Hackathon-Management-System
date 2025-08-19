@@ -187,31 +187,12 @@ export default function HackathonDetailPage() {
   const getRegistrationStatus = () => {
     if (!registration) return null
 
-    const normalizedStatus = registration.status?.toLowerCase()
-    switch (normalizedStatus) {
-      case "approved":
-        return (
-          <Badge className="bg-emerald-50 text-emerald-700 border-emerald-200">
-            <CheckCircle className="h-3 w-3 mr-1" />
-            Approved
-          </Badge>
-        )
-      case "rejected":
-        return (
-          <Badge className="bg-red-50 text-red-700 border-red-200">
-            <XCircle className="h-3 w-3 mr-1" />
-            Rejected
-          </Badge>
-        )
-      case "pending":
-      default:
-        return (
-          <Badge className="bg-amber-50 text-amber-700 border-amber-200">
-            <AlertCircle className="h-3 w-3 mr-1" />
-            Pending
-          </Badge>
-        )
-    }
+    return (
+      <Badge className="bg-emerald-50 text-emerald-700 border-emerald-200">
+        <CheckCircle className="h-3 w-3 mr-1" />
+        Registered
+      </Badge>
+    )
   }
 
   const canRegister = () => {
@@ -237,9 +218,8 @@ export default function HackathonDetailPage() {
 
     const normalizedStatus = hackathon.status?.toLowerCase()
     const isOngoing = ["ongoing", "in_progress"].includes(normalizedStatus)
-    const isApproved = registration.status?.toLowerCase() === "approved"
 
-    if (!isApproved || !isOngoing) return false
+    if (!isOngoing) return false
 
     const deadline = hackathon.submissionDeadline
     if (!deadline) return true

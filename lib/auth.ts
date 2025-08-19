@@ -60,9 +60,30 @@ export const getTokenFromRequest = (req: NextRequest): string | null => {
 }
 
 export const getUserFromRequest = (req: NextRequest): any => {
-  const token = getTokenFromRequest(req)
-  if (!token) return null
-  return verifyToken(token)
+  try {
+    const token = getTokenFromRequest(req)
+    if (!token) {
+      console.log('No token found in request')
+      return null
+    }
+    
+    const decoded = verifyToken(token)
+    if (!decoded) {
+      console.log('Invalid or expired token')
+      return null
+    }
+    
+    // Ensure the decoded token has the required fields
+    if (!decoded.id || !decoded.email) {
+      console.log('Token missing required fields', decoded)
+      return null
+    }
+    
+    return decoded
+  } catch (error) {
+    console.error('Error in getUserFromRequest:', error)
+    return null
+  }
 }
 
 export const requireAuth = (handler: Function) => {

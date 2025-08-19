@@ -5,14 +5,17 @@ import { RegistrationStatus, HackathonStatus } from "@prisma/client"
 
 export async function POST(request: NextRequest, { params }: { params: { id: string } }) {
   try {
-    const user = getUserFromRequest(request)
+    // Ensure params is resolved
+    const resolvedParams = await Promise.resolve(params);
+    
+    const user = getUserFromRequest(request);
     if (!user) {
-      return NextResponse.json({ error: "Authentication required" }, { status: 401 })
+      return NextResponse.json({ error: "Authentication required" }, { status: 401 });
     }
 
-    const hackathonId = Number.parseInt(params.id)
+    const hackathonId = Number.parseInt(resolvedParams.id);
     if (isNaN(hackathonId)) {
-      return NextResponse.json({ error: "Invalid hackathon ID" }, { status: 400 })
+      return NextResponse.json({ error: "Invalid hackathon ID" }, { status: 400 });
     }
 
     const {
@@ -114,13 +117,13 @@ export async function POST(request: NextRequest, { params }: { params: { id: str
           })
         }
 
-        // Create registration
+        // Create registration with REGISTERED status by default
         const registration = await prisma.registration.create({
           data: {
             hackathonId,
             userId: user.id,
             teamId: team?.id,
-            status: RegistrationStatus.PENDING,
+            status: "REGISTERED",
             registeredAt: new Date(),
           },
           include: {
@@ -155,17 +158,27 @@ export async function POST(request: NextRequest, { params }: { params: { id: str
           },
         })
 
-        // For team registration, add team members
+        // For team registration, validate and process team members
         if (registrationType === "TEAM" && team) {
           for (const member of teamMembers) {
+            if (!member.userId) {
+              console.error('Team member missing userId:', member);
+              continue;
+            }
+            
             // Get user details for the team member
             const memberUser = await prisma.user.findUnique({
               where: { id: member.userId },
-              select: { email: true, fullName: true }
+              select: { 
+                id: true,
+                email: true, 
+                fullName: true 
+              },
             });
-
+            
             if (!memberUser) {
-              throw new Error(`User with ID ${member.userId} not found`);
+              console.error('Team member not found:', member.userId);
+              continue;
             }
 
             await prisma.teamMember.create({
@@ -214,14 +227,23 @@ export async function POST(request: NextRequest, { params }: { params: { id: str
 
 export async function GET(request: NextRequest, { params }: { params: { id: string } }) {
   try {
-    const user = getUserFromRequest(request)
+    // Ensure params is resolved
+    const resolvedParams = await Promise.resolve(params);
+    
+    const user = getUserFromRequest(request);
     if (!user) {
-      return NextResponse.json({ error: "Authentication required" }, { status: 401 })
+      return NextResponse.json(
+        { error: "Authentication required" }, 
+        { status: 401 }
+      );
     }
 
-    const hackathonId = Number.parseInt(params.id)
+    const hackathonId = Number.parseInt(resolvedParams.id);
     if (isNaN(hackathonId)) {
-      return NextResponse.json({ error: "Invalid hackathon ID" }, { status: 400 })
+      return NextResponse.json(
+        { error: "Invalid hackathon ID" }, 
+        { status: 400 }
+      );
     }
 
     try {

@@ -43,8 +43,18 @@ export default function ParticipantHackathonPage() {
   const [teamForm, setTeamForm] = useState({
     name: '',
     description: '',
-    track: ''
+    track: hackathon?.tracks?.[0] || ''
   });
+  
+  // Update team form track when hackathon data loads
+  useEffect(() => {
+    if (hackathon?.tracks?.length > 0 && !teamForm.track) {
+      setTeamForm(prev => ({
+        ...prev,
+        track: hackathon.tracks[0]
+      }));
+    }
+  }, [hackathon]);
 
   const [joinForm, setJoinForm] = useState({
     invite_code: ''
@@ -58,8 +68,18 @@ export default function ParticipantHackathonPage() {
     tech_stack: '',
     challenges_faced: '',
     future_scope: '',
-    track: ''
+    track: hackathon?.tracks?.[0] || ''
   });
+  
+  // Update submission form track when hackathon data loads
+  useEffect(() => {
+    if (hackathon?.tracks?.length > 0 && !submissionForm.track) {
+      setSubmissionForm(prev => ({
+        ...prev,
+        track: hackathon.tracks[0]
+      }));
+    }
+  }, [hackathon]);
 
   useEffect(() => {
     if (id) {
