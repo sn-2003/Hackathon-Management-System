@@ -1,12 +1,38 @@
 "use client"
 
 import { useState, useCallback } from 'react'
+import type { ReactNode } from 'react'
 import { useDropzone } from 'react-dropzone'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import { Progress } from '@/components/ui/progress'
 import { Badge } from '@/components/ui/badge'
 import { Alert, AlertDescription } from '@/components/ui/alert'
+import { Input } from '@/components/ui/input'
+import { Label } from '@/components/ui/label'
+import { uploadFileToSupabase } from '@/lib/supabase-upload'
+
+type FileStatus = 'pending' | 'uploading' | 'completed' | 'error'
+
+interface UploadFile {
+  file: File
+  fieldName: string
+  status: FileStatus
+  progress: number
+  error?: string
+  url?: string
+}
+
+interface FileUploadProps {
+  submissionId: string
+  existingFiles?: {
+    pitchDeckUrl?: string
+    demoVideoUrl?: string
+    projectFilesUrl?: string
+  }
+  onUploadComplete?: (files: Array<{ url: string; fieldName: string }>) => void
+}
+
 import { 
   Upload, 
   File, 
@@ -22,32 +48,15 @@ import {
 import { toast } from 'sonner'
 import { cn } from '@/lib/utils'
 
-interface FileUploadProps {
-  submissionId: number
-  onUploadComplete?: (files: any) => void
-  existingFiles?: {
-    pitchDeckUrl?: string
-    demoVideoUrl?: string
-    projectFilesUrl?: string
-  }
-}
-
-interface UploadFile {
-  file: File
-  fieldName: string
-  progress: number
-  status: 'pending' | 'uploading' | 'completed' | 'error'
-  url?: string
-  error?: string
-}
-
-export function FileUpload({ submissionId, onUploadComplete, existingFiles }: FileUploadProps) {
+export function FileUpload({ submissionId, existingFiles, onUploadComplete }: FileUploadProps) {
   const [uploadFiles, setUploadFiles] = useState<UploadFile[]>([])
   const [isUploading, setIsUploading] = useState(false)
+  const [githubUrl, setGithubUrl] = useState('')
 
-  const getFileIcon = (file: File) => {
+  const getFileIcon = (file: File): ReactNode => {
     if (file.type.startsWith('image/')) return <Image className="h-4 w-4" />
     if (file.type.startsWith('video/')) return <Video className="h-4 w-4" />
+    if (file.type.includes('pdf')) return <File className="h-4 w-4" />
     if (file.type.includes('zip') || file.type.includes('rar') || file.type.includes('tar')) {
       return <Archive className="h-4 w-4" />
     }
@@ -55,6 +64,9 @@ export function FileUpload({ submissionId, onUploadComplete, existingFiles }: Fi
   }
 
   const getFieldName = (file: File): string => {
+    if (file.type.startsWith('image/')) {
+      return 'screenshot'
+    }
     if (file.type.includes('pdf') || file.type.includes('powerpoint') || file.type.includes('presentation')) {
       return 'pitch_deck'
     }
@@ -64,21 +76,20 @@ export function FileUpload({ submissionId, onUploadComplete, existingFiles }: Fi
     if (file.type.includes('zip') || file.type.includes('rar') || file.type.includes('tar')) {
       return 'project_files'
     }
-    if (file.type.startsWith('image/')) {
-      return 'screenshots'
-    }
     return 'other'
   }
 
   const onDrop = useCallback((acceptedFiles: File[]) => {
-    const newFiles: UploadFile[] = acceptedFiles.map(file => ({
-      file,
-      fieldName: getFieldName(file),
-      progress: 0,
-      status: 'pending'
-    }))
-    
-    setUploadFiles(prev => [...prev, ...newFiles])
+    setUploadFiles(prev => [
+      ...prev,
+      ...acceptedFiles.map(file => ({
+        file,
+        fieldName: getFieldName(file),
+        status: 'pending' as const,
+        progress: 0,
+        error: ''
+      }))
+    ])
   }, [])
 
   const { getRootProps, getInputProps, isDragActive } = useDropzone({
@@ -100,63 +111,84 @@ export function FileUpload({ submissionId, onUploadComplete, existingFiles }: Fi
     setUploadFiles(prev => prev.filter((_, i) => i !== index))
   }
 
-  const uploadFiles = async () => {
-    if (uploadFiles.length === 0) return
+  const uploadFilesToServer = async () => {
+    if ((!uploadFiles || uploadFiles.length === 0) && !githubUrl) return []
 
     setIsUploading(true)
+    const results: Array<{
+      fieldName: string
+      fileName: string
+      fileType: string
+      fileSize: number
+      url: string
+      path: string
+    }> = []
     
-    try {
-      const formData = new FormData()
+    let hasError = false
+
+    // Upload files to Supabase
+    for (let i = 0; i < uploadFiles.length; i++) {
+      const uploadFile = uploadFiles[i]
       
-      uploadFiles.forEach((uploadFile, index) => {
-        formData.append(uploadFile.fieldName, uploadFile.file)
-        
+      // Skip already uploaded files
+      if (uploadFile.status === 'completed') continue
+      
+      try {
         // Update status to uploading
-        setUploadFiles(prev => prev.map((f, i) => 
-          i === index ? { ...f, status: 'uploading' as const } : f
+        setUploadFiles(prev => prev.map((f, idx) => 
+          idx === i ? { ...f, status: 'uploading' } : f
         ))
-      })
-
-      const token = localStorage.getItem('token')
-      const response = await fetch(`/api/submissions/${submissionId}/files`, {
-        method: 'POST',
-        headers: {
-          'Authorization': `Bearer ${token}`
-        },
-        body: formData
-      })
-
-      const result = await response.json()
-      
-      if (result.success) {
-        // Update all files to completed status
-        setUploadFiles(prev => prev.map(f => ({ 
-          ...f, 
-          status: 'completed' as const,
-          progress: 100
-        })))
         
-        toast.success('Files uploaded successfully!')
-        onUploadComplete?.(result.files)
+        // Upload file to Supabase
+        const { url, path, error } = await uploadFileToSupabase(
+          uploadFile.file,
+          `submissions/${submissionId}`
+        )
         
-        // Clear files after successful upload
-        setTimeout(() => setUploadFiles([]), 2000)
-      } else {
-        throw new Error(result.error || 'Upload failed')
+        if (error) throw error
+        
+        // Update status to completed
+        setUploadFiles(prev => prev.map((f, idx) => 
+          idx === i ? { ...f, status: 'completed', url } : f
+        ))
+        
+        results.push({
+          fieldName: uploadFile.fieldName,
+          fileName: uploadFile.file.name,
+          fileType: uploadFile.file.type,
+          fileSize: uploadFile.file.size,
+          url,
+          path
+        })
+      } catch (error: any) {
+        console.error('Error uploading file:', error)
+        hasError = true
+        setUploadFiles(prev => prev.map((f, idx) => 
+          idx === i ? { 
+            ...f, 
+            status: 'error' as const, 
+            error: error.message || 'Failed to upload file' 
+          } : f
+        ))
       }
-    } catch (error) {
-      console.error('Upload error:', error)
-      toast.error('Failed to upload files')
-      
-      // Update files to error status
-      setUploadFiles(prev => prev.map(f => ({ 
-        ...f, 
-        status: 'error' as const,
-        error: error instanceof Error ? error.message : 'Upload failed'
-      })))
-    } finally {
-      setIsUploading(false)
     }
+
+    // Save GitHub URL if provided and no errors occurred
+    if (githubUrl && !hasError) {
+      try {
+        const response = await fetch(`/api/submissions/${submissionId}`, {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ github_url: githubUrl })
+        })
+        if (!response.ok) throw new Error('Failed to save GitHub URL')
+      } catch (error) {
+        console.error('Error saving GitHub URL:', error)
+      }
+    }
+
+    setIsUploading(false)
+    return results
   }
 
   const formatFileSize = (bytes: number) => {
@@ -168,14 +200,16 @@ export function FileUpload({ submissionId, onUploadComplete, existingFiles }: Fi
   }
 
   const getFieldDisplayName = (fieldName: string) => {
-    switch (fieldName) {
-      case 'pitch_deck': return 'Pitch Deck'
-      case 'demo_video': return 'Demo Video'
-      case 'project_files': return 'Project Files'
-      case 'screenshots': return 'Screenshots'
-      default: return 'Other Files'
+    const names: Record<string, string> = {
+      screenshot: 'Screenshot',
+      document: 'Document',
+      video: 'Video',
+      archive: 'Download',
+      other: 'File'
     }
+    return names[fieldName] || fieldName
   }
+  
 
   return (
     <div className="space-y-6">
@@ -261,32 +295,64 @@ export function FileUpload({ submissionId, onUploadComplete, existingFiles }: Fi
         </Card>
       )}
 
+      {/* GitHub Repo Link */}
+      <div className="space-y-4">
+        <div className="space-y-2">
+          <label htmlFor="githubUrl" className="block text-sm font-medium text-gray-700">
+            GitHub Repository URL (optional)
+          </label>
+          <input
+            id="githubUrl"
+            type="url"
+            placeholder="https://github.com/username/repo"
+            value={githubUrl}
+            onChange={(e) => setGithubUrl(e.target.value)}
+            disabled={isUploading}
+            className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+          />
+        </div>
+        <p className="text-xs text-muted-foreground">
+          Link to your project's GitHub repository
+        </p>
+      </div>
+
+      <div className="relative">
+        <div className="absolute inset-0 flex items-center">
+          <span className="w-full border-t" />
+        </div>
+        <div className="relative flex justify-center text-xs uppercase">
+          <span className="bg-background px-2 text-muted-foreground">
+            OR Upload Files
+          </span>
+        </div>
+      </div>
+
       {/* File Upload Area */}
       <Card>
         <CardContent className="p-6">
           <div
             {...getRootProps()}
             className={cn(
-              "border-2 border-dashed rounded-lg p-8 text-center cursor-pointer transition-colors",
-              isDragActive 
-                ? "border-primary bg-primary/5" 
-                : "border-muted-foreground/25 hover:border-primary/50"
+              'border-2 border-dashed rounded-lg p-8 text-center cursor-pointer transition-colors',
+              isDragActive ? 'border-primary bg-primary/5' : 'border-muted-foreground/25',
+              'hover:border-primary/50 hover:bg-primary/5'
             )}
           >
             <input {...getInputProps()} />
-            <Upload className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
-            <h3 className="font-semibold text-lg mb-2">
-              {isDragActive ? "Drop files here" : "Upload Project Files"}
-            </h3>
-            <p className="text-muted-foreground mb-4">
-              Drag and drop files here, or click to browse
-            </p>
-            <div className="flex flex-wrap justify-center gap-2 text-sm text-muted-foreground">
-              <Badge variant="outline">PDF</Badge>
-              <Badge variant="outline">PPT/PPTX</Badge>
-              <Badge variant="outline">ZIP/RAR</Badge>
-              <Badge variant="outline">MP4/MOV</Badge>
-              <Badge variant="outline">Images</Badge>
+            <div className="flex flex-col items-center justify-center space-y-2">
+              <Upload className="h-10 w-10 text-muted-foreground" />
+              <div className="text-sm text-muted-foreground">
+                {isDragActive ? (
+                  <p>Drop the files here</p>
+                ) : (
+                  <p>
+                    <span className="font-medium text-primary">Click to upload</span> or drag and drop
+                  </p>
+                )}
+                <p className="text-xs mt-1">
+                  PDF, PPT, ZIP, MP4, or images (max 50MB)
+                </p>
+              </div>
             </div>
             <p className="text-xs text-muted-foreground mt-2">
               Maximum file size: 50MB per file
@@ -299,18 +365,7 @@ export function FileUpload({ submissionId, onUploadComplete, existingFiles }: Fi
       {uploadFiles.length > 0 && (
         <Card>
           <CardContent className="p-6">
-            <div className="flex justify-between items-center mb-4">
-              <h3 className="font-semibold">Files to Upload</h3>
-              <Button 
-                onClick={uploadFiles} 
-                disabled={isUploading || uploadFiles.every(f => f.status === 'completed')}
-                className="bg-primary hover:bg-primary/90"
-              >
-                {isUploading ? 'Uploading...' : 'Upload All Files'}
-              </Button>
-            </div>
-            
-            <div className="space-y-3">
+            <div className="space-y-4">
               {uploadFiles.map((uploadFile, index) => (
                 <div key={index} className="flex items-center gap-4 p-4 border rounded-lg">
                   <div className="flex items-center gap-3 flex-1">
@@ -342,12 +397,13 @@ export function FileUpload({ submissionId, onUploadComplete, existingFiles }: Fi
                     )}
                     
                     {uploadFile.status === 'pending' && (
-                      <Button
-                        size="sm"
-                        variant="ghost"
-                        onClick={() => removeFile(index)}
+                      <Button 
+                        onClick={uploadFilesToServer} 
+                        disabled={isUploading || uploadFiles.every(f => f.status === 'completed')}
+                        className="bg-primary hover:bg-primary/90"
                       >
-                        <X className="h-4 w-4" />
+                        <Upload className="h-4 w-4 mr-1" />
+                        Upload
                       </Button>
                     )}
                   </div>

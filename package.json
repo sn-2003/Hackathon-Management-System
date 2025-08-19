@@ -39,6 +39,7 @@
     "@radix-ui/react-toggle": "latest",
     "@radix-ui/react-toggle-group": "latest",
     "@radix-ui/react-tooltip": "latest",
+    "@supabase/supabase-js": "^2.55.0",
     "@types/nodemailer": "^7.0.0",
     "@types/react-dropzone": "^4.2.2",
     "@types/sharp": "^0.31.1",

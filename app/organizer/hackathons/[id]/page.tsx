@@ -32,7 +32,7 @@ import {
   BarChart3,
   Megaphone,
   TrendingUp,
-  Target
+  Target,
   Activity
 } from 'lucide-react';
 import { toast } from 'sonner';
