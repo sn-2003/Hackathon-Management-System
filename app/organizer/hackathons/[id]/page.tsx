@@ -12,6 +12,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { BlockedParticipants } from '@/components/organizer/BlockedParticipants';
+import { RealtimeUpdates } from '@/components/realtime/RealtimeUpdates';
 import {
   Users,
   UserCheck,
@@ -32,6 +33,7 @@ import {
   Megaphone,
   TrendingUp,
   Target
+  Activity
 } from 'lucide-react';
 import { toast } from 'sonner';
 import { useRouter } from 'next/navigation';
@@ -313,6 +315,7 @@ export default function OrganizerHackathonPage() {
               <Badge className={getStatusColor(hackathon.status)}>
                 {hackathon.status}
               </Badge>
+              <RealtimeUpdates hackathonId={parseInt(id)} />
             </div>
           </div>
           <div className="flex gap-2">
@@ -321,6 +324,13 @@ export default function OrganizerHackathonPage() {
               onClick={() => router.push(`/organizer/hackathons/${id}/edit`)}
             >
               Edit Hackathon
+            </Button>
+            <Button 
+              variant="outline" 
+              onClick={() => router.push(`/organizer/hackathons/${id}/live`)}
+            >
+              <Activity className="mr-2 h-4 w-4" />
+              Live Dashboard
             </Button>
             {hackathon.status === 'DRAFT' ? (
               <Button 
@@ -725,12 +735,20 @@ export default function OrganizerHackathonPage() {
           <TabsContent value="analytics" className="space-y-6">
             <div className="flex justify-between items-center">
               <h3 className="text-lg font-semibold">Analytics & Reports</h3>
-              <Button asChild>
-                <Link href={`/organizer/hackathons/${id}/analytics`}>
-                  <BarChart3 className="mr-2 h-4 w-4" />
-                  View Full Analytics
-                </Link>
-              </Button>
+              <div className="flex gap-2">
+                <Button asChild variant="outline">
+                  <Link href={`/organizer/hackathons/${id}/live`}>
+                    <Activity className="mr-2 h-4 w-4" />
+                    Live Dashboard
+                  </Link>
+                </Button>
+                <Button asChild>
+                  <Link href={`/organizer/hackathons/${id}/analytics`}>
+                    <BarChart3 className="mr-2 h-4 w-4" />
+                    Full Analytics
+                  </Link>
+                </Button>
+              </div>
             </div>
             
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
@@ -837,6 +855,12 @@ export default function OrganizerHackathonPage() {
                       <Link href={`/organizer/hackathons/${id}/analytics`}>
                         <BarChart3 className="mr-2 h-4 w-4" />
                         Analytics
+                      </Link>
+                    </Button>
+                    <Button variant="outline" asChild>
+                      <Link href={`/organizer/hackathons/${id}/live`}>
+                        <Activity className="mr-2 h-4 w-4" />
+                        Live Dashboard
                       </Link>
                     </Button>
                   </div>

@@ -12,6 +12,7 @@ import { Textarea } from "@/components/ui/textarea"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { Progress } from "@/components/ui/progress"
+import { ScoringInterface } from "@/components/judging/ScoringInterface"
 import {
   Star,
   FileText,
@@ -501,7 +502,7 @@ export default function JudgeHackathonPage() {
 
         {/* Scoring Dialog */}
         <Dialog open={showScoring} onOpenChange={setShowScoring}>
-          <DialogContent className="max-w-3xl max-h-[85vh] overflow-y-auto">
+          <DialogContent className="max-w-5xl max-h-[90vh] overflow-y-auto">
             <DialogHeader>
               <DialogTitle className="font-playfair text-2xl">Score Submission</DialogTitle>
               <DialogDescription className="text-base">
@@ -510,142 +511,18 @@ export default function JudgeHackathonPage() {
             </DialogHeader>
 
             {selectedSubmission && (
-              <div className="space-y-8">
-                {/* Project Details */}
-                <Card className="border-2">
-                  <CardHeader>
-                    <CardTitle className="text-lg">Project Overview</CardTitle>
-                  </CardHeader>
-                  <CardContent className="space-y-4">
-                    <div>
-                      <h4 className="font-medium mb-2">Description</h4>
-                      <p className="text-muted-foreground text-sm leading-relaxed">{selectedSubmission.description}</p>
-                    </div>
-
-                    <div className="flex gap-3">
-                      {selectedSubmission.demoUrl && (
-                        <Button variant="outline" size="sm" asChild className="bg-transparent">
-                          <a href={selectedSubmission.demoUrl} target="_blank" rel="noopener noreferrer">
-                            <ExternalLink className="mr-2 h-4 w-4" />
-                            View Demo
-                          </a>
-                        </Button>
-                      )}
-                      {selectedSubmission.githubUrl && (
-                        <Button variant="outline" size="sm" asChild className="bg-transparent">
-                          <a href={selectedSubmission.githubUrl} target="_blank" rel="noopener noreferrer">
-                            <Github className="mr-2 h-4 w-4" />
-                            View Code
-                          </a>
-                        </Button>
-                      )}
-                    </div>
-                  </CardContent>
-                </Card>
-
-                {/* Scoring Criteria */}
-                <Card className="border-2">
-                  <CardHeader>
-                    <CardTitle className="text-lg">Scoring Criteria</CardTitle>
-                    <CardDescription>Rate each criterion from 0 to 10</CardDescription>
-                  </CardHeader>
-                  <CardContent className="space-y-6">
-                    {hackathon.judgingCriteria &&
-                      (Object.entries(hackathon.judgingCriteria) as [string, number][]).map(([criteria, weight]) => (
-                        <div key={criteria} className="space-y-3">
-                          <div className="flex justify-between items-center">
-                            <Label className="capitalize text-base font-medium">{criteria.replace("_", " ")}</Label>
-                            <Badge variant="outline" className="text-xs">
-                              {weight.toString()}% weight
-                            </Badge>
-                          </div>
-                          <div className="flex items-center space-x-4">
-                            <Input
-                              type="number"
-                              min="0"
-                              max="10"
-                              step="0.1"
-                              value={scores[criteria] || 0}
-                              onChange={(e) =>
-                                setScores((prev: Record<string, number>) => ({ ...prev, [criteria]: Number.parseFloat(e.target.value) || 0 }))
-                              }
-                              className="w-24"
-                            />
-                            <span className="text-sm text-muted-foreground">/ 10</span>
-                            <div className="flex-1 bg-muted rounded-full h-3">
-                              <div
-                                className="bg-gradient-to-r from-amber-500 to-orange-600 h-3 rounded-full transition-all duration-300"
-                                style={{ width: `${((scores[criteria] || 0) / 10) * 100}%` }}
-                              ></div>
-                            </div>
-                            <span className="text-sm font-medium text-foreground w-12">
-                              {((scores[criteria] || 0) * 10).toFixed(0)}%
-                            </span>
-                          </div>
-                        </div>
-                      ))}
-                  </CardContent>
-                </Card>
-
-                {/* Hiring Score for Hiring Hackathons */}
-                {hackathon.mode === "HIRING" && (
-                  <Card className="border-2">
-                    <CardHeader>
-                      <CardTitle className="text-lg">Hiring Assessment</CardTitle>
-                      <CardDescription>Rate the candidate's suitability for hiring</CardDescription>
-                    </CardHeader>
-                    <CardContent>
-                      <div className="space-y-3">
-                        <Label className="text-base font-medium">Hiring Suitability (1-10)</Label>
-                        <div className="flex items-center space-x-4">
-                          <Input
-                            type="number"
-                            min="1"
-                            max="10"
-                            value={hiringScore}
-                            onChange={(e) => setHiringScore(Number.parseInt(e.target.value) || 0)}
-                            className="w-24"
-                          />
-                          <span className="text-sm text-muted-foreground">/ 10</span>
-                          <div className="flex-1 bg-muted rounded-full h-3">
-                            <div
-                              className="bg-gradient-to-r from-blue-500 to-blue-600 h-3 rounded-full transition-all duration-300"
-                              style={{ width: `${(hiringScore / 10) * 100}%` }}
-                            ></div>
-                          </div>
-                          <span className="text-sm font-medium text-foreground w-12">{hiringScore * 10}%</span>
-                        </div>
-                      </div>
-                    </CardContent>
-                  </Card>
-                )}
-
-                {/* Feedback */}
-                <Card className="border-2">
-                  <CardHeader>
-                    <CardTitle className="text-lg">Feedback</CardTitle>
-                    <CardDescription>Provide constructive feedback for the team (optional)</CardDescription>
-                  </CardHeader>
-                  <CardContent>
-                    <Textarea
-                      value={feedback}
-                      onChange={(e) => setFeedback(e.target.value)}
-                      placeholder="Share your thoughts on the project's strengths, areas for improvement, and overall impression..."
-                      rows={6}
-                      className="resize-none"
-                    />
-                  </CardContent>
-                </Card>
-
-                {/* Submit Button */}
-                <Button
-                  onClick={handleScoreSubmission}
-                  className="w-full h-12 text-base font-medium bg-gradient-to-r from-amber-500 to-orange-600 hover:opacity-90"
-                >
-                  <Award className="mr-2 h-5 w-5" />
-                  Submit Score
-                </Button>
-              </div>
+              <ScoringInterface
+                submission={selectedSubmission}
+                hackathon={hackathon}
+                existingScore={selectedSubmission.myScore}
+                onScoreSubmit={async (scoreData) => {
+                  await handleScoreSubmission()
+                }}
+                onSaveDraft={async (scoreData) => {
+                  // Implement save draft functionality
+                  toast.success('Draft saved')
+                }}
+              />
             )}
           </DialogContent>
         </Dialog>

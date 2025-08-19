@@ -12,6 +12,8 @@ import { Textarea } from '@/components/ui/textarea';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
+import { TeamChat } from '@/components/chat/TeamChat';
+import { RealtimeUpdates } from '@/components/realtime/RealtimeUpdates';
 import {
   Users,
   Plus,
@@ -317,6 +319,7 @@ export default function ParticipantHackathonPage() {
             {team && (
               <Badge variant="outline">Team: {team.name}</Badge>
             )}
+            <RealtimeUpdates hackathonId={parseInt(id as string)} teamId={team?.id} />
           </div>
         </div>
 
@@ -331,10 +334,11 @@ export default function ParticipantHackathonPage() {
         )}
 
         <Tabs defaultValue="overview" className="space-y-6">
-          <TabsList className="grid w-full grid-cols-4">
+          <TabsList className="grid w-full grid-cols-5">
             <TabsTrigger value="overview">Overview</TabsTrigger>
             <TabsTrigger value="team">Team</TabsTrigger>
             <TabsTrigger value="submission">Submission</TabsTrigger>
+            <TabsTrigger value="chat">Chat</TabsTrigger>
             <TabsTrigger value="timeline">Timeline</TabsTrigger>
           </TabsList>
 
@@ -752,6 +756,20 @@ export default function ParticipantHackathonPage() {
                       </div>
                     )}
                   </div>
+                </CardContent>
+              </Card>
+            )}
+          </TabsContent>
+
+          <TabsContent value="chat" className="space-y-6">
+            {team ? (
+              <TeamChat teamId={team.id} team={team} />
+            ) : (
+              <Card>
+                <CardContent className="text-center py-12">
+                  <MessageSquare className="h-12 w-12 text-gray-400 mx-auto mb-4" />
+                  <h3 className="text-lg font-medium text-gray-900 mb-2">Team Chat Unavailable</h3>
+                  <p className="text-gray-500">You need to be part of a team to access team chat.</p>
                 </CardContent>
               </Card>
             )}
