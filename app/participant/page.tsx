@@ -141,12 +141,12 @@ export default function ParticipantDashboard() {
     <div className="min-h-screen bg-gray-50 py-8">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Header */}
-        <div className="flex justify-between items-center mb-8">
-          <div>
-            <h1 className="text-3xl font-bold text-gray-900">Participant Dashboard</h1>
-            <p className="text-2xl font-semibold">Welcome back, {user?.fullName}</p>
+        <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-4 mb-8">
+          <div className="flex-1">
+            <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 mobile-text-lg">Participant Dashboard</h1>
+            <p className="text-lg sm:text-2xl font-semibold mobile-text-base">Welcome back, {user?.fullName}</p>
           </div>
-          <Button asChild size="lg">
+          <Button asChild size="lg" className="touch-target w-full sm:w-auto">
             <Link href="/hackathons">
               <Trophy className="mr-2 h-5 w-5" />
               Browse Hackathons
@@ -155,51 +155,51 @@ export default function ParticipantDashboard() {
         </div>
 
         {/* Stats Cards */}
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+        <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6 mb-8">
           <Card>
-            <CardContent className="p-6">
+            <CardContent className="p-4 sm:p-6">
               <div className="flex items-center justify-between">
-                <div>
-                  <p className="text-sm font-medium text-gray-600">Total Registrations</p>
-                  <p className="text-3xl font-bold text-gray-900">{stats.total_registrations}</p>
+                <div className="flex-1 min-w-0">
+                  <p className="text-xs sm:text-sm font-medium text-gray-600 mobile-text-base truncate">Total Registrations</p>
+                  <p className="text-xl sm:text-3xl font-bold text-gray-900">{stats.total_registrations}</p>
                 </div>
-                <FileText className="h-8 w-8 text-purple-600" />
+                <FileText className="h-6 w-6 sm:h-8 sm:w-8 text-purple-600 ml-2" />
               </div>
             </CardContent>
           </Card>
 
           <Card>
-            <CardContent className="p-6">
+            <CardContent className="p-4 sm:p-6">
               <div className="flex items-center justify-between">
-                <div>
-                  <p className="text-sm font-medium text-gray-600">Active Hackathons</p>
-                  <p className="text-3xl font-bold text-gray-900">{stats.active_hackathons}</p>
+                <div className="flex-1 min-w-0">
+                  <p className="text-xs sm:text-sm font-medium text-gray-600 mobile-text-base truncate">Active Hackathons</p>
+                  <p className="text-xl sm:text-3xl font-bold text-gray-900">{stats.active_hackathons}</p>
                 </div>
-                <Calendar className="h-8 w-8 text-blue-600" />
+                <Calendar className="h-6 w-6 sm:h-8 sm:w-8 text-blue-600 ml-2" />
               </div>
             </CardContent>
           </Card>
 
           <Card>
-            <CardContent className="p-6">
+            <CardContent className="p-4 sm:p-6">
               <div className="flex items-center justify-between">
-                <div>
-                  <p className="text-sm font-medium text-gray-600">Completed</p>
-                  <p className="text-3xl font-bold text-gray-900">{stats.completed_hackathons}</p>
+                <div className="flex-1 min-w-0">
+                  <p className="text-xs sm:text-sm font-medium text-gray-600 mobile-text-base truncate">Completed</p>
+                  <p className="text-xl sm:text-3xl font-bold text-gray-900">{stats.completed_hackathons}</p>
                 </div>
-                <Award className="h-8 w-8 text-green-600" />
+                <Award className="h-6 w-6 sm:h-8 sm:w-8 text-green-600 ml-2" />
               </div>
             </CardContent>
           </Card>
 
           <Card>
-            <CardContent className="p-6">
+            <CardContent className="p-4 sm:p-6">
               <div className="flex items-center justify-between">
-                <div>
-                  <p className="text-sm font-medium text-gray-600">Pending Submissions</p>
-                  <p className="text-3xl font-bold text-gray-900">{stats.pending_submissions}</p>
+                <div className="flex-1 min-w-0">
+                  <p className="text-xs sm:text-sm font-medium text-gray-600 mobile-text-base truncate">Pending Submissions</p>
+                  <p className="text-xl sm:text-3xl font-bold text-gray-900">{stats.pending_submissions}</p>
                 </div>
-                <Clock className="h-8 w-8 text-orange-600" />
+                <Clock className="h-6 w-6 sm:h-8 sm:w-8 text-orange-600 ml-2" />
               </div>
             </CardContent>
           </Card>
@@ -207,10 +207,10 @@ export default function ParticipantDashboard() {
 
         {/* Main Content */}
         <Tabs defaultValue="active" className="space-y-6">
-          <TabsList>
-            <TabsTrigger value="active">Active Hackathons</TabsTrigger>
-            <TabsTrigger value="completed">Completed</TabsTrigger>
-            <TabsTrigger value="all">All Registrations</TabsTrigger>
+          <TabsList className="grid w-full grid-cols-3">
+            <TabsTrigger value="active" className="text-xs sm:text-sm">Active</TabsTrigger>
+            <TabsTrigger value="completed" className="text-xs sm:text-sm">Completed</TabsTrigger>
+            <TabsTrigger value="all" className="text-xs sm:text-sm">All</TabsTrigger>
           </TabsList>
 
           <TabsContent value="active" className="space-y-6">
@@ -229,7 +229,7 @@ export default function ParticipantDashboard() {
                 </CardContent>
               </Card>
             ) : (
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
                 {registrations
                   .filter(r => r.hackathon?.status === 'PUBLISHED' || r.hackathon?.status === 'ONGOING')
                   .map((registration) => (
@@ -313,7 +313,7 @@ export default function ParticipantDashboard() {
                 </CardContent>
               </Card>
             ) : (
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
                 {registrations
                   .filter(r => r.hackathon?.status === 'COMPLETED')
                   .map((registration) => (

@@ -364,25 +364,97 @@ export default function HackathonsPage() {
     <div className="min-h-screen bg-background">
       {/* Header */}
       <div className="border-b border-border bg-card/50">
-        <div className="max-w-7xl mx-auto px-6 py-6">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-4 sm:py-6">
           {/* Filters */}
-          <div className="flex flex-col lg:flex-row gap-4 items-center">
-            <div className="flex-1 relative">
+          <div className="flex flex-col gap-4">
+            <div className="relative">
               <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
               <Input
                 placeholder="Search hackathons..."
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                className="pl-10 bg-background"
+                className="pl-10 bg-background touch-target"
               />
             </div>
 
-            <div className="flex flex-wrap gap-3">
+            {/* Mobile: Scrollable horizontal filters */}
+            <div className="md:hidden">
+              <div className="flex gap-3 overflow-x-auto pb-2 scrollbar-hide">
+                <div className="flex-shrink-0 min-w-[140px]">
+                  <Select
+                    value={filters.status}
+                    onValueChange={(value) => setFilters((prev) => ({ ...prev, status: value }))}
+                  >
+                    <SelectTrigger className="touch-target w-full">
+                      <SelectValue placeholder="Status" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="all">All Status</SelectItem>
+                      <SelectItem value="published">Published</SelectItem>
+                      <SelectItem value="ongoing">Ongoing</SelectItem>
+                      <SelectItem value="judging">Judging</SelectItem>
+                      <SelectItem value="completed">Completed</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+
+                <div className="flex-shrink-0 min-w-[120px]">
+                  <Select value={filters.mode} onValueChange={(value) => setFilters((prev) => ({ ...prev, mode: value }))}>
+                    <SelectTrigger className="touch-target w-full">
+                      <SelectValue placeholder="Type" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="all">All Types</SelectItem>
+                      <SelectItem value="normal">Innovation</SelectItem>
+                      <SelectItem value="hiring">Hiring</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+
+                <div className="flex-shrink-0 min-w-[120px]">
+                  <Select
+                    value={filters.online}
+                    onValueChange={(value) => setFilters((prev) => ({ ...prev, online: value }))}
+                  >
+                    <SelectTrigger className="touch-target w-full">
+                      <SelectValue placeholder="Format" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="all">All Formats</SelectItem>
+                      <SelectItem value="true">Online</SelectItem>
+                      <SelectItem value="false">In-person</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+
+                <div className="flex-shrink-0 min-w-[160px]">
+                  <Select
+                    value={sortBy}
+                    onValueChange={setSortBy}
+                  >
+                    <SelectTrigger className="touch-target w-full">
+                      <SelectValue placeholder="Sort by" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="newest">Newest First</SelectItem>
+                      <SelectItem value="oldest">Oldest First</SelectItem>
+                      <SelectItem value="prize_high">Prize: High to Low</SelectItem>
+                      <SelectItem value="prize_low">Prize: Low to High</SelectItem>
+                      <SelectItem value="participants_high">Most Participants</SelectItem>
+                      <SelectItem value="participants_low">Fewest Participants</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+              </div>
+            </div>
+
+            {/* Desktop: Grid layout */}
+            <div className="hidden md:grid md:grid-cols-3 lg:grid-cols-5 gap-3">
               <Select
                 value={filters.status}
                 onValueChange={(value) => setFilters((prev) => ({ ...prev, status: value }))}
               >
-                <SelectTrigger className="w-40">
+                <SelectTrigger className="touch-target">
                   <SelectValue placeholder="Status" />
                 </SelectTrigger>
                 <SelectContent>
@@ -395,7 +467,7 @@ export default function HackathonsPage() {
               </Select>
 
               <Select value={filters.mode} onValueChange={(value) => setFilters((prev) => ({ ...prev, mode: value }))}>
-                <SelectTrigger className="w-40">
+                <SelectTrigger className="touch-target">
                   <SelectValue placeholder="Type" />
                 </SelectTrigger>
                 <SelectContent>
@@ -409,7 +481,7 @@ export default function HackathonsPage() {
                 value={filters.online}
                 onValueChange={(value) => setFilters((prev) => ({ ...prev, online: value }))}
               >
-                <SelectTrigger className="w-40">
+                <SelectTrigger className="touch-target">
                   <SelectValue placeholder="Format" />
                 </SelectTrigger>
                 <SelectContent>
@@ -423,7 +495,7 @@ export default function HackathonsPage() {
                 value={sortBy}
                 onValueChange={setSortBy}
               >
-                <SelectTrigger className="w-40">
+                <SelectTrigger className="touch-target col-span-2 lg:col-span-1">
                   <SelectValue placeholder="Sort by" />
                 </SelectTrigger>
                 <SelectContent>
@@ -436,25 +508,25 @@ export default function HackathonsPage() {
                 </SelectContent>
               </Select>
             </div>
-          </div>
 
-          <div className="mt-4">
-            <p className="text-sm text-muted-foreground">
-              Found {pagination.total} hackathon{pagination.total !== 1 ? "s" : ""}
-            </p>
+            <div>
+              <p className="text-sm text-muted-foreground mobile-text-base">
+                Found {pagination.total} hackathon{pagination.total !== 1 ? "s" : ""}
+              </p>
+            </div>
           </div>
         </div>
       </div>
 
-      {/* T-shaped Layout */}
-      <div className="flex h-[calc(100vh-200px)]">
-        {/* Left Sidebar - Hackathon List */}
-        <div className="w-80 border-r border-border bg-card/30">
-          <ScrollArea className="h-full">
+      {/* Mobile Card Layout / Desktop Sidebar Layout */}
+      <div className="md:flex md:h-[calc(100vh-200px)]">
+        {/* Mobile: Full Width Cards / Desktop: Left Sidebar - Hackathon List */}
+        <div className="md:w-80 md:border-r md:border-border md:bg-card/30">
+          <ScrollArea className="md:h-full">
             {loading ? (
               <div className="p-4 space-y-4">
                 {Array.from({ length: 6 }).map((_, i) => (
-                  <div key={i} className="animate-pulse p-4 border-b">
+                  <div key={i} className="animate-pulse p-4 border-b md:border-b last:border-b-0 md:last:border-b">
                     <div className="h-4 bg-muted rounded w-3/4 mb-2"></div>
                     <div className="h-3 bg-muted rounded w-1/2 mb-3"></div>
                     <div className="h-16 bg-muted rounded mb-3"></div>
@@ -468,25 +540,86 @@ export default function HackathonsPage() {
             ) : hackathons.length === 0 ? (
               <div className="text-center py-12 px-4">
                 <Trophy className="h-8 w-8 text-muted-foreground mx-auto mb-3" />
-                <h3 className="text-base font-medium text-foreground mb-2">No hackathons found</h3>
-                <p className="text-muted-foreground">Try adjusting your search criteria</p>
+                <h3 className="text-base font-medium text-foreground mb-2 mobile-text-base">No hackathons found</h3>
+                <p className="text-muted-foreground mobile-text-base">Try adjusting your search criteria</p>
               </div>
             ) : (
-              <div>
-                {hackathons.map((hackathon) => (
-                  <HackathonListItem
-                    key={hackathon.id}
-                    hackathon={hackathon}
-                    isSelected={selectedHackathon?.id === hackathon.id}
-                  />
-                ))}
+              <div className="md:block">
+                {/* Mobile: Card Layout */}
+                <div className="md:hidden p-4 space-y-4">
+                  {hackathons.map((hackathon) => (
+                    <Card key={hackathon.id} className="p-4 touch-target">
+                      <div className="flex items-start justify-between mb-3">
+                        <div className="flex gap-2 flex-wrap">
+                          <Badge
+                            variant={hackathon.mode === 'HIRING' ? "default" : "secondary"}
+                            className="flex items-center gap-1 text-xs"
+                          >
+                            {getModeIcon(hackathon.mode)}
+                            {hackathon.mode === 'HIRING' ? "Hiring" : "Innovation"}
+                          </Badge>
+                          <Badge className={cn("text-xs border", getStatusColor(hackathon.status))}>{hackathon.status}</Badge>
+                        </div>
+                        {hackathon.prizePool && (
+                          <div className="flex items-center text-emerald-600 text-xs font-medium">
+                            <DollarSign className="h-3 w-3" />
+                            {hackathon.prizePool.toLocaleString()}
+                          </div>
+                        )}
+                      </div>
+
+                      <h3 className="font-semibold text-base mb-2 text-foreground mobile-text-base">{hackathon.title}</h3>
+
+                      <p className="text-sm text-muted-foreground mb-3 line-clamp-2 mobile-text-base">{hackathon.description}</p>
+
+                      <div className="space-y-2 text-sm text-muted-foreground mb-4">
+                        <div className="flex items-center gap-2">
+                          <Building className="h-4 w-4" />
+                          <span>By {hackathon.organizer?.fullName}</span>
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <Calendar className="h-4 w-4" />
+                          <span>
+                            {formatDate(hackathon.startDate)} - {formatDate(hackathon.endDate)}
+                          </span>
+                        </div>
+                        <div className="flex items-center gap-2">
+                          {hackathon.isOnline ? <Globe className="h-4 w-4" /> : <MapPin className="h-4 w-4" />}
+                          <span>{hackathon.isOnline ? "Online" : hackathon.location}</span>
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <Users className="h-4 w-4" />
+                          <span>{hackathon.totalParticipants} participants</span>
+                        </div>
+                      </div>
+
+                      <Button asChild className="w-full bg-blue-600 hover:bg-blue-700 touch-target">
+                        <Link href={`/hackathons/${hackathon.id}`}>
+                          View details
+                          <ArrowRight className="ml-2 h-4 w-4" />
+                        </Link>
+                      </Button>
+                    </Card>
+                  ))}
+                </div>
+
+                {/* Desktop: List Layout */}
+                <div className="hidden md:block">
+                  {hackathons.map((hackathon) => (
+                    <HackathonListItem
+                      key={hackathon.id}
+                      hackathon={hackathon}
+                      isSelected={selectedHackathon?.id === hackathon.id}
+                    />
+                  ))}
+                </div>
               </div>
             )}
           </ScrollArea>
         </div>
 
-        {/* Right Content - Hackathon Details */}
-        <div className="flex-1 bg-background">
+        {/* Desktop Only: Right Content - Hackathon Details */}
+        <div className="hidden md:block flex-1 bg-background">
           {selectedHackathon ? (
             <HackathonDetails hackathon={selectedHackathon} />
           ) : (

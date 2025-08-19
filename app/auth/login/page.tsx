@@ -59,8 +59,8 @@ export default function LoginPage() {
             <div className="mx-auto mb-4 w-12 h-12 bg-blue-600 rounded-lg flex items-center justify-center">
               <Code2 className="h-6 w-6 text-white" />
             </div>
-            <CardTitle className="text-2xl font-semibold text-gray-900 mb-2">Welcome back</CardTitle>
-            <CardDescription className="text-gray-600">
+            <CardTitle className="text-xl sm:text-2xl font-semibold text-gray-900 mb-2 mobile-text-lg">Welcome back</CardTitle>
+            <CardDescription className="text-gray-600 mobile-text-base">
               Sign in to your account to continue
             </CardDescription>
           </CardHeader>
@@ -84,7 +84,7 @@ export default function LoginPage() {
                   onChange={handleChange}
                   placeholder="you@company.com"
                   required
-                  className="h-10"
+                  className="touch-target"
                 />
               </div>
 
@@ -101,13 +101,13 @@ export default function LoginPage() {
                     onChange={handleChange}
                     placeholder="Enter your password"
                     required
-                    className="h-10 pr-10"
+                    className="touch-target pr-12"
                   />
                   <Button
                     type="button"
                     variant="ghost"
                     size="sm"
-                    className="absolute right-0 top-0 h-10 w-10 hover:bg-transparent"
+                    className="absolute right-0 top-0 touch-target hover:bg-transparent"
                     onClick={() => setShowPassword(!showPassword)}
                   >
                     {showPassword ? (
@@ -121,7 +121,7 @@ export default function LoginPage() {
 
               <Button
                 type="submit"
-                className="w-full h-10 bg-blue-600 hover:bg-blue-700 text-white font-medium"
+                className="w-full touch-target bg-blue-600 hover:bg-blue-700 text-white font-medium"
                 disabled={loading}
               >
                 {loading ? (
@@ -157,7 +157,7 @@ export default function LoginPage() {
               <div className="text-center">
                 <Link
                   href="/auth/register"
-                  className="inline-flex items-center justify-center w-full h-10 px-4 border border-gray-300 text-gray-700 hover:bg-gray-50 rounded-md font-medium transition-colors"
+                  className="inline-flex items-center justify-center w-full touch-target px-4 border border-gray-300 text-gray-700 hover:bg-gray-50 rounded-md font-medium transition-colors"
                 >
                   Create account
                 </Link>

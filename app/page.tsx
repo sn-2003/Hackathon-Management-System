@@ -81,28 +81,28 @@ export default function Home() {
   return (
     <div className="min-h-screen bg-white">
       {/* Hero Section */}
-      <section className="py-24 px-4 sm:px-6 lg:px-8">
+      <section className="py-12 sm:py-24 px-4 sm:px-6 lg:px-8">
         <div className="max-w-4xl mx-auto text-center">
           <div className="mb-6 inline-flex items-center space-x-2 bg-blue-50 border border-blue-200 rounded-full px-4 py-2">
             <Trophy className="h-4 w-4 text-blue-600" />
             <span className="text-blue-700 font-medium text-sm">Welcome to HackForge</span>
           </div>
 
-          <h1 className="text-4xl md:text-5xl font-bold text-gray-900 mb-6 leading-tight">
+          <h1 className="text-3xl sm:text-4xl md:text-5xl font-bold text-gray-900 mb-6 leading-tight mobile-text-lg">
             Where Innovation Meets{' '}
             <span className="text-blue-600">
               Opportunity
             </span>
           </h1>
 
-          <p className="text-lg text-gray-600 mb-10 max-w-2xl mx-auto leading-relaxed">
+          <p className="text-base sm:text-lg text-gray-600 mb-10 max-w-2xl mx-auto leading-relaxed mobile-text-base">
             Join developers, startups, and companies building the future.
             Participate in hackathons, showcase your skills, and advance your career.
           </p>
 
           <div className="flex flex-col sm:flex-row gap-4 justify-center items-center">
             {user ? (
-              <Button size="lg" asChild className="bg-blue-600 hover:bg-blue-700">
+              <Button size="lg" asChild className="bg-blue-600 hover:bg-blue-700 touch-target w-full sm:w-auto">
                 <Link href={getDashboardLink(user.role)}>
                   Go to Dashboard
                   <ArrowRight className="ml-2 h-5 w-5" />
@@ -110,13 +110,13 @@ export default function Home() {
               </Button>
             ) : (
               <>
-                <Button size="lg" asChild className="bg-blue-600 hover:bg-blue-700">
+                <Button size="lg" asChild className="bg-blue-600 hover:bg-blue-700 touch-target w-full sm:w-auto">
                   <Link href="/auth/register">
                     Get started
                     <ArrowRight className="ml-2 h-5 w-5" />
                   </Link>
                 </Button>
-                <Button size="lg" variant="outline" asChild className="border-gray-300 text-gray-700 hover:bg-gray-50">
+                <Button size="lg" variant="outline" asChild className="border-gray-300 text-gray-700 hover:bg-gray-50 touch-target w-full sm:w-auto">
                   <Link href="/hackathons">
                     Browse hackathons
                   </Link>
@@ -126,35 +126,35 @@ export default function Home() {
           </div>
 
           {/* Stats */}
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-8 mt-20 pt-16 border-t border-gray-200">
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-4 sm:gap-8 mt-12 sm:mt-20 pt-8 sm:pt-16 border-t border-gray-200">
             <div className="text-center">
-              <div className="text-2xl font-semibold text-gray-900">500+</div>
-              <div className="text-sm text-gray-600 mt-1">Active Hackathons</div>
+              <div className="text-xl sm:text-2xl font-semibold text-gray-900">500+</div>
+              <div className="text-xs sm:text-sm text-gray-600 mt-1 mobile-text-base">Active Hackathons</div>
             </div>
             <div className="text-center">
-              <div className="text-2xl font-semibold text-gray-900">10k+</div>
-              <div className="text-sm text-gray-600 mt-1">Developers</div>
+              <div className="text-xl sm:text-2xl font-semibold text-gray-900">10k+</div>
+              <div className="text-xs sm:text-sm text-gray-600 mt-1 mobile-text-base">Developers</div>
             </div>
             <div className="text-center">
-              <div className="text-2xl font-semibold text-gray-900">200+</div>
-              <div className="text-sm text-gray-600 mt-1">Companies</div>
+              <div className="text-xl sm:text-2xl font-semibold text-gray-900">200+</div>
+              <div className="text-xs sm:text-sm text-gray-600 mt-1 mobile-text-base">Companies</div>
             </div>
             <div className="text-center">
-              <div className="text-2xl font-semibold text-gray-900">$2M+</div>
-              <div className="text-sm text-gray-600 mt-1">Prizes Awarded</div>
+              <div className="text-xl sm:text-2xl font-semibold text-gray-900">$2M+</div>
+              <div className="text-xs sm:text-sm text-gray-600 mt-1 mobile-text-base">Prizes Awarded</div>
             </div>
           </div>
         </div>
       </section>
 
       {/* Features Section */}
-      <section className="py-20 bg-gray-50">
+      <section className="py-12 sm:py-20 bg-gray-50">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center mb-16">
-            <h2 className="text-3xl font-semibold text-gray-900 mb-4">
+          <div className="text-center mb-8 sm:mb-16">
+            <h2 className="text-2xl sm:text-3xl font-semibold text-gray-900 mb-4 mobile-text-lg">
               Two Ways to Participate
             </h2>
-            <p className="text-lg text-gray-600 max-w-2xl mx-auto">
+            <p className="text-base sm:text-lg text-gray-600 max-w-2xl mx-auto mobile-text-base">
               Choose your path: compete for innovation or showcase skills for career opportunities.
             </p>
           </div>
@@ -228,13 +228,13 @@ export default function Home() {
       </section>
 
       {/* Featured Hackathons */}
-      <section className="py-20 bg-white">
+      <section className="py-12 sm:py-20 bg-white">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center mb-16">
-            <h2 className="text-3xl font-semibold text-gray-900 mb-4">
+          <div className="text-center mb-8 sm:mb-16">
+            <h2 className="text-2xl sm:text-3xl font-semibold text-gray-900 mb-4 mobile-text-lg">
               Featured Hackathons
             </h2>
-            <p className="text-lg text-gray-600 max-w-2xl mx-auto">
+            <p className="text-base sm:text-lg text-gray-600 max-w-2xl mx-auto mobile-text-base">
               Join these exciting competitions and showcase your skills
             </p>
           </div>
@@ -258,7 +258,7 @@ export default function Home() {
               ))}
             </div>
           ) : (
-            <div className="grid md:grid-cols-3 gap-8 mb-12">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6 lg:gap-8 mb-8 sm:mb-12">
               {featuredHackathons.map((hackathon) => (
                 <Card key={hackathon.id} className="hover:shadow-md transition-shadow bg-white border border-gray-200">
                   <CardHeader>
@@ -325,23 +325,23 @@ export default function Home() {
       </section>
 
       {/* CTA Section */}
-      <section className="py-20 bg-gray-900">
+      <section className="py-12 sm:py-20 bg-gray-900">
         <div className="max-w-4xl mx-auto text-center px-4 sm:px-6 lg:px-8">
-          <h2 className="text-3xl font-semibold text-white mb-6">
+          <h2 className="text-2xl sm:text-3xl font-semibold text-white mb-6 mobile-text-lg">
             Ready to Get Started?
           </h2>
-          <p className="text-lg text-gray-300 mb-8">
+          <p className="text-base sm:text-lg text-gray-300 mb-8 mobile-text-base">
             Join thousands of developers and companies building the future together.
           </p>
 
           {!user && (
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
-              <Button size="lg" asChild className="bg-blue-600 hover:bg-blue-700">
+              <Button size="lg" asChild className="bg-blue-600 hover:bg-blue-700 touch-target w-full sm:w-auto">
                 <Link href="/auth/register?role=participant">
                   Join as participant
                 </Link>
               </Button>
-              <Button size="lg" variant="outline" className="border-gray-600 text-gray-300 hover:bg-gray-800" asChild>
+              <Button size="lg" variant="outline" className="border-gray-600 text-gray-300 hover:bg-gray-800 touch-target w-full sm:w-auto" asChild>
                 <Link href="/auth/register?role=organizer">
                   Organize hackathons
                 </Link>

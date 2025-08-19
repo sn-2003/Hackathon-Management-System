@@ -163,20 +163,20 @@ export default function OrganizerDashboard() {
     <div className="min-h-screen bg-background">
       {/* Header */}
       <div className="bg-gradient-to-br from-primary/5 via-background to-accent/5 border-b border-border">
-        <div className="max-w-7xl mx-auto px-6 py-12">
-          <div className="flex justify-between items-start">
-            <div>
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6 sm:py-12">
+          <div className="flex flex-col sm:flex-row sm:justify-between sm:items-start gap-4">
+            <div className="flex-1">
               <div className="flex items-center gap-3 mb-4">
-                <div className="w-12 h-12 bg-gradient-primary rounded-xl flex items-center justify-center">
-                  <Building className="h-6 w-6 text-white" />
+                <div className="w-10 h-10 sm:w-12 sm:h-12 bg-gradient-primary rounded-xl flex items-center justify-center">
+                  <Building className="h-5 w-5 sm:h-6 sm:w-6 text-white" />
                 </div>
-                <div>
-                  <h1 className="font-playfair font-bold text-4xl text-foreground">Organizer Dashboard</h1>
-                  <p className="text-xl text-muted-foreground">Welcome back, {user?.fullName}</p>
+                <div className="flex-1 min-w-0">
+                  <h1 className="font-playfair font-bold text-2xl sm:text-4xl text-foreground mobile-text-lg">Organizer Dashboard</h1>
+                  <p className="text-base sm:text-xl text-muted-foreground mobile-text-base truncate">Welcome back, {user?.fullName}</p>
                 </div>
               </div>
             </div>
-            <Button asChild size="lg" className="bg-gradient-primary hover:opacity-90 font-medium">
+            <Button asChild size="lg" className="bg-gradient-primary hover:opacity-90 font-medium touch-target w-full sm:w-auto">
               <Link href="/organizer/hackathons/create">
                 <Plus className="mr-2 h-5 w-5" />
                 Create Hackathon
@@ -186,67 +186,67 @@ export default function OrganizerDashboard() {
         </div>
       </div>
 
-      <div className="max-w-7xl mx-auto px-6 py-12">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6 sm:py-12">
         {/* Stats Cards */}
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-12">
+        <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6 mb-8 sm:mb-12">
           <Card className="border-2 hover:shadow-lg transition-all duration-200">
-            <CardContent className="p-6">
+            <CardContent className="p-3 sm:p-6">
               <div className="flex items-center justify-between">
-                <div>
-                  <p className="text-sm font-medium text-muted-foreground mb-1">Total Hackathons</p>
-                  <p className="text-3xl font-bold text-foreground">{stats.totalHackathons}</p>
-                  <p className="text-xs text-muted-foreground mt-1">All time events</p>
+                <div className="flex-1 min-w-0">
+                  <p className="text-xs sm:text-sm font-medium text-muted-foreground mb-1 mobile-text-base truncate">Total Hackathons</p>
+                  <p className="text-xl sm:text-3xl font-bold text-foreground">{stats.totalHackathons}</p>
+                  <p className="text-xs text-muted-foreground mt-1 hidden sm:block">All time events</p>
                 </div>
-                <div className="w-12 h-12 bg-primary/10 rounded-xl flex items-center justify-center">
-                  <Trophy className="h-6 w-6 text-primary" />
+                <div className="w-8 h-8 sm:w-12 sm:h-12 bg-primary/10 rounded-xl flex items-center justify-center ml-2">
+                  <Trophy className="h-4 w-4 sm:h-6 sm:w-6 text-primary" />
                 </div>
               </div>
             </CardContent>
           </Card>
 
           <Card className="border-2 hover:shadow-lg transition-all duration-200">
-            <CardContent className="p-6">
+            <CardContent className="p-3 sm:p-6">
               <div className="flex items-center justify-between">
-                <div>
-                  <p className="text-sm font-medium text-muted-foreground mb-1">Total Participants</p>
-                  <p className="text-3xl font-bold text-foreground">{stats.totalParticipants}</p>
-                  <p className="text-xs text-emerald-600 mt-1 flex items-center gap-1">
+                <div className="flex-1 min-w-0">
+                  <p className="text-xs sm:text-sm font-medium text-muted-foreground mb-1 mobile-text-base truncate">Total Participants</p>
+                  <p className="text-xl sm:text-3xl font-bold text-foreground">{stats.totalParticipants}</p>
+                  <p className="text-xs text-emerald-600 mt-1 hidden sm:flex items-center gap-1">
                     <TrendingUp className="h-3 w-3" />
                     Growing community
                   </p>
                 </div>
-                <div className="w-12 h-12 bg-blue-500/10 rounded-xl flex items-center justify-center">
-                  <Users className="h-6 w-6 text-blue-600" />
+                <div className="w-8 h-8 sm:w-12 sm:h-12 bg-blue-500/10 rounded-xl flex items-center justify-center ml-2">
+                  <Users className="h-4 w-4 sm:h-6 sm:w-6 text-blue-600" />
                 </div>
               </div>
             </CardContent>
           </Card>
 
           <Card className="border-2 hover:shadow-lg transition-all duration-200">
-            <CardContent className="p-6">
+            <CardContent className="p-3 sm:p-6">
               <div className="flex items-center justify-between">
-                <div>
-                  <p className="text-sm font-medium text-muted-foreground mb-1">Active Events</p>
-                  <p className="text-3xl font-bold text-foreground">{stats.activeHackathons}</p>
-                  <p className="text-xs text-muted-foreground mt-1">Currently running</p>
+                <div className="flex-1 min-w-0">
+                  <p className="text-xs sm:text-sm font-medium text-muted-foreground mb-1 mobile-text-base truncate">Active Events</p>
+                  <p className="text-xl sm:text-3xl font-bold text-foreground">{stats.activeHackathons}</p>
+                  <p className="text-xs text-muted-foreground mt-1 hidden sm:block">Currently running</p>
                 </div>
-                <div className="w-12 h-12 bg-emerald-500/10 rounded-xl flex items-center justify-center">
-                  <Calendar className="h-6 w-6 text-emerald-600" />
+                <div className="w-8 h-8 sm:w-12 sm:h-12 bg-emerald-500/10 rounded-xl flex items-center justify-center ml-2">
+                  <Calendar className="h-4 w-4 sm:h-6 sm:w-6 text-emerald-600" />
                 </div>
               </div>
             </CardContent>
           </Card>
 
           <Card className="border-2 hover:shadow-lg transition-all duration-200">
-            <CardContent className="p-6">
+            <CardContent className="p-3 sm:p-6">
               <div className="flex items-center justify-between">
-                <div>
-                  <p className="text-sm font-medium text-muted-foreground mb-1">Total Submissions</p>
-                  <p className="text-3xl font-bold text-foreground">{stats.totalSubmissions}</p>
-                  <p className="text-xs text-muted-foreground mt-1">Projects submitted</p>
+                <div className="flex-1 min-w-0">
+                  <p className="text-xs sm:text-sm font-medium text-muted-foreground mb-1 mobile-text-base truncate">Total Submissions</p>
+                  <p className="text-xl sm:text-3xl font-bold text-foreground">{stats.totalSubmissions}</p>
+                  <p className="text-xs text-muted-foreground mt-1 hidden sm:block">Projects submitted</p>
                 </div>
-                <div className="w-12 h-12 bg-amber-500/10 rounded-xl flex items-center justify-center">
-                  <FileText className="h-6 w-6 text-amber-600" />
+                <div className="w-8 h-8 sm:w-12 sm:h-12 bg-amber-500/10 rounded-xl flex items-center justify-center ml-2">
+                  <FileText className="h-4 w-4 sm:h-6 sm:w-6 text-amber-600" />
                 </div>
               </div>
             </CardContent>
@@ -254,16 +254,18 @@ export default function OrganizerDashboard() {
         </div>
 
         {/* Main Content */}
-        <Tabs defaultValue="hackathons" className="space-y-8">
-          <TabsList className="grid w-full grid-cols-3 h-12">
-            <TabsTrigger value="hackathons" className="font-medium">
-              My Hackathons
+        <Tabs defaultValue="hackathons" className="space-y-6 sm:space-y-8">
+          <TabsList className="grid w-full grid-cols-3 h-10 sm:h-12">
+            <TabsTrigger value="hackathons" className="font-medium text-xs sm:text-sm">
+              <span className="hidden sm:inline">My Hackathons</span>
+              <span className="sm:hidden">Hackathons</span>
             </TabsTrigger>
-            <TabsTrigger value="analytics" className="font-medium">
+            <TabsTrigger value="analytics" className="font-medium text-xs sm:text-sm">
               Analytics
             </TabsTrigger>
-            <TabsTrigger value="quick-actions" className="font-medium">
-              Quick Actions
+            <TabsTrigger value="quick-actions" className="font-medium text-xs sm:text-sm">
+              <span className="hidden sm:inline">Quick Actions</span>
+              <span className="sm:hidden">Actions</span>
             </TabsTrigger>
           </TabsList>
 
@@ -290,15 +292,15 @@ export default function OrganizerDashboard() {
                 </CardContent>
               </Card>
             ) : (
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
                 {hackathons.map((hackathon) => (
                   <Card key={hackathon.id} className="hover:shadow-lg transition-all duration-200 border-2">
-                    <CardHeader className="pb-4">
-                      <div className="flex justify-between items-start mb-3">
-                        <div className="flex gap-2">
+                    <CardHeader className="pb-3 sm:pb-4 p-4 sm:p-6">
+                      <div className="flex flex-col sm:flex-row sm:justify-between sm:items-start gap-2 mb-3">
+                        <div className="flex gap-2 flex-wrap">
                           <Badge
                             variant={hackathon.mode === "HIRING" ? "default" : "secondary"}
-                            className="flex items-center gap-1 px-2 py-1"
+                            className="flex items-center gap-1 px-2 py-1 text-xs"
                           >
                             {hackathon.mode === "HIRING" ? (
                               <Briefcase className="h-3 w-3" />
@@ -317,11 +319,11 @@ export default function OrganizerDashboard() {
                           </div>
                         )}
                       </div>
-                      <CardTitle className="text-xl line-clamp-2 font-playfair">{hackathon.title}</CardTitle>
-                      <CardDescription className="line-clamp-2">{hackathon.description}</CardDescription>
+                      <CardTitle className="text-lg sm:text-xl line-clamp-2 font-playfair mobile-text-base">{hackathon.title}</CardTitle>
+                      <CardDescription className="line-clamp-2 mobile-text-base">{hackathon.description}</CardDescription>
                     </CardHeader>
 
-                    <CardContent className="space-y-4">
+                    <CardContent className="space-y-3 sm:space-y-4 p-4 sm:p-6 pt-0">
                       {/* Progress Bar for Ongoing Events */}
                       {hackathon.status === "ONGOING" && (
                         <div className="space-y-2">
@@ -334,27 +336,27 @@ export default function OrganizerDashboard() {
                       )}
 
                       {/* Stats Grid */}
-                      <div className="grid grid-cols-2 gap-4">
-                        <div className="text-center p-3 bg-accent/5 rounded-lg border">
-                          <div className="text-lg font-bold text-foreground">{hackathon.totalParticipants}</div>
-                          <div className="text-xs text-muted-foreground">Participants</div>
+                      <div className="grid grid-cols-2 gap-2 sm:gap-4">
+                        <div className="text-center p-2 sm:p-3 bg-accent/5 rounded-lg border">
+                          <div className="text-base sm:text-lg font-bold text-foreground">{hackathon.totalParticipants}</div>
+                          <div className="text-xs text-muted-foreground mobile-text-base">Participants</div>
                         </div>
-                        <div className="text-center p-3 bg-accent/5 rounded-lg border">
-                          <div className="text-lg font-bold text-foreground">{hackathon.totalTeams || 0}</div>
-                          <div className="text-xs text-muted-foreground">Teams</div>
+                        <div className="text-center p-2 sm:p-3 bg-accent/5 rounded-lg border">
+                          <div className="text-base sm:text-lg font-bold text-foreground">{hackathon.totalTeams || 0}</div>
+                          <div className="text-xs text-muted-foreground mobile-text-base">Teams</div>
                         </div>
-                        <div className="text-center p-3 bg-accent/5 rounded-lg border">
-                          <div className="text-lg font-bold text-foreground">{hackathon.totalSubmissions || 0}</div>
-                          <div className="text-xs text-muted-foreground">Submissions</div>
+                        <div className="text-center p-2 sm:p-3 bg-accent/5 rounded-lg border">
+                          <div className="text-base sm:text-lg font-bold text-foreground">{hackathon.totalSubmissions || 0}</div>
+                          <div className="text-xs text-muted-foreground mobile-text-base">Submissions</div>
                         </div>
-                        <div className="text-center p-3 bg-accent/5 rounded-lg border">
-                          <div className="text-lg font-bold text-foreground">{hackathon.tracks?.length || 0}</div>
-                          <div className="text-xs text-muted-foreground">Tracks</div>
+                        <div className="text-center p-2 sm:p-3 bg-accent/5 rounded-lg border">
+                          <div className="text-base sm:text-lg font-bold text-foreground">{hackathon.tracks?.length || 0}</div>
+                          <div className="text-xs text-muted-foreground mobile-text-base">Tracks</div>
                         </div>
                       </div>
 
-                      {/* Timeline */}
-                      <div className="space-y-2 text-sm">
+                      {/* Timeline - Hidden on mobile to reduce clutter */}
+                      <div className="hidden sm:block space-y-2 text-sm">
                         <div className="flex items-center gap-2 text-muted-foreground">
                           <Calendar className="h-3 w-3" />
                           <span>Starts: {formatDate(hackathon.startDate)}</span>
@@ -367,16 +369,18 @@ export default function OrganizerDashboard() {
 
                       {/* Action Buttons */}
                       <div className="flex gap-2 pt-2">
-                        <Button asChild size="sm" variant="outline" className="flex-1 bg-transparent">
+                        <Button asChild size="sm" variant="outline" className="flex-1 bg-transparent touch-target">
                           <Link href={`/hackathons/${hackathon.id}`}>
                             <Eye className="mr-1 h-3 w-3" />
-                            View
+                            <span className="hidden sm:inline">View</span>
+                            <span className="sm:hidden">View</span>
                           </Link>
                         </Button>
-                        <Button asChild size="sm" className="flex-1 bg-gradient-primary hover:opacity-90">
+                        <Button asChild size="sm" className="flex-1 bg-gradient-primary hover:opacity-90 touch-target">
                           <Link href={`/organizer/hackathons/${hackathon.id}`}>
                             <Settings className="mr-1 h-3 w-3" />
-                            Manage
+                            <span className="hidden sm:inline">Manage</span>
+                            <span className="sm:hidden">Manage</span>
                           </Link>
                         </Button>
                       </div>
@@ -387,8 +391,8 @@ export default function OrganizerDashboard() {
             )}
           </TabsContent>
 
-          <TabsContent value="analytics" className="space-y-8">
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+          <TabsContent value="analytics" className="space-y-6 sm:space-y-8">
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-8">
               {/* Performance Chart */}
               <Card className="border-2">
                 <CardHeader>
@@ -471,8 +475,8 @@ export default function OrganizerDashboard() {
             </div>
           </TabsContent>
 
-          <TabsContent value="quick-actions" className="space-y-8">
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <TabsContent value="quick-actions" className="space-y-6 sm:space-y-8">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
               {/* Create New Hackathon */}
               <Card className="border-2 hover:shadow-lg transition-all duration-200 cursor-pointer group">
                 <CardContent className="p-6 text-center">

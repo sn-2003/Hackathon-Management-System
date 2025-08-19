@@ -103,4 +103,70 @@
       linear-gradient(to right, hsl(var(--primary)), hsl(var(--accent))) border-box;
     border: 2px solid transparent;
   }
+
+  /* Mobile-specific utilities */
+  .safe-area-pb {
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+
+  .touch-target {
+    min-height: 44px;
+    min-width: 44px;
+  }
+
+  /* Mobile text improvements */
+  @media (max-width: 768px) {
+    .mobile-text-base {
+      font-size: 16px !important;
+      line-height: 1.5 !important;
+    }
+
+    .mobile-text-lg {
+      font-size: 18px !important;
+      line-height: 1.4 !important;
+    }
+
+    /* Improve touch interactions */
+    button, a, input, select, textarea {
+      -webkit-tap-highlight-color: rgba(0, 0, 0, 0.1);
+    }
+
+    /* Prevent zoom on input focus */
+    input, select, textarea {
+      font-size: 16px !important;
+    }
+
+    /* Smooth scrolling for mobile */
+    html {
+      -webkit-overflow-scrolling: touch;
+    }
+
+    /* Better click targets for mobile */
+    .card {
+      padding: 1rem !important;
+    }
+
+    /* Optimize dialog/modal for mobile */
+    [role="dialog"] {
+      margin: 1rem !important;
+      max-height: calc(100vh - 2rem) !important;
+    }
+  }
+
+  /* Scrollbar utilities */
+  .scrollbar-hide {
+    -ms-overflow-style: none;  /* Internet Explorer 10+ */
+    scrollbar-width: none;  /* Firefox */
+  }
+
+  .scrollbar-hide::-webkit-scrollbar {
+    display: none;  /* Safari and Chrome */
+  }
+
+  /* iOS specific fixes */
+  @supports (-webkit-touch-callout: none) {
+    .ios-fix {
+      padding-bottom: env(safe-area-inset-bottom);
+    }
+  }
 }
