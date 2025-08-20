@@ -26,7 +26,9 @@ import {
   Github,
   ExternalLink,
   Copy,
-  UserPlus
+  UserPlus,
+  MessageSquare,
+  MessageCircle
 } from 'lucide-react';
 import { toast } from 'sonner';
 

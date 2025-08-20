@@ -24,7 +24,7 @@ interface UploadFile {
 }
 
 interface FileUploadProps {
-  submissionId: string
+  submissionId: string | number
   existingFiles?: {
     pitchDeckUrl?: string
     demoVideoUrl?: string

@@ -5,9 +5,10 @@ import { UserRole } from "@prisma/client"
 
 export async function GET(
   request: NextRequest, 
-  context: { params: { id: string } }
+  { params }: { params: { id: string } }
 ) {
-  const { params } = context
+  // In Next.js 13+, params are already resolved when the route is called
+  // No need to await them, they are available synchronously
   try {
     const user = getUserFromRequest(request)
     if (!user) {

@@ -3,15 +3,24 @@ import { prisma } from "@/lib/prisma"
 import { getUserFromRequest } from "@/lib/auth"
 import { HackathonStatus, UserRole } from "@prisma/client"
 
-export async function GET(request: NextRequest, { params }: { params: { id: string } }) {
-  try {
-    // Await params before using it
-    const { id } = await params;
-    const hackathonId = Number.parseInt(id)
+// No need to define RouteParams, Next.js will infer it
 
-    if (isNaN(hackathonId)) {
-      return NextResponse.json({ error: "Invalid hackathon ID" }, { status: 400 })
-    }
+// Helper function to validate and parse the ID
+const parseHackathonId = (id: string): number => {
+  const hackathonId = Number.parseInt(id);
+  if (isNaN(hackathonId)) {
+    throw new Error('Invalid hackathon ID');
+  }
+  return hackathonId;
+}
+
+export async function GET(
+  request: NextRequest,
+  { params }: { params: Promise<{ id: string }> }
+) {
+  try {
+    const { id } = await params;
+    const hackathonId = parseHackathonId(id);
 
     try {
       const hackathon = await prisma.hackathon.findUnique({
@@ -85,13 +94,14 @@ export async function GET(request: NextRequest, { params }: { params: { id: stri
   }
 }
 
-export async function PUT(request: NextRequest, { params }: { params: { id: string } }) {
+export async function PUT(
+  request: NextRequest,
+  { params }: { params: Promise<{ id: string }> }
+) {
   try {
-    // Await params before using it
     const { id } = await params;
-    const hackathonId = Number.parseInt(id)
+    const hackathonId = parseHackathonId(id);
     const user = getUserFromRequest(request)
-
     if (!user) {
       return NextResponse.json({ error: "Authentication required" }, { status: 401 })
     }
@@ -215,13 +225,14 @@ export async function PUT(request: NextRequest, { params }: { params: { id: stri
   }
 }
 
-export async function DELETE(request: NextRequest, { params }: { params: { id: string } }) {
+export async function DELETE(
+  request: NextRequest,
+  { params }: { params: Promise<{ id: string }> }
+) {
   try {
-    // Await params before using it
     const { id } = await params;
-    const hackathonId = Number.parseInt(id)
+    const hackathonId = parseHackathonId(id);
     const user = getUserFromRequest(request)
-
     if (!user) {
       return NextResponse.json({ error: "Authentication required" }, { status: 401 })
     }

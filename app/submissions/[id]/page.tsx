@@ -271,9 +271,9 @@ export default function SubmissionPage() {
               <Card className="p-4 text-center">
                 <div className="text-sm text-muted-foreground mb-1">Time Remaining</div>
                 <div className="font-bold text-lg">
-                  {timeRemaining.days > 0 && `${timeRemaining.days}d `}
-                  {timeRemaining.hours > 0 && `${timeRemaining.hours}h `}
-                  {timeRemaining.minutes}m
+                  {timeRemaining?.days && timeRemaining.days > 0 ? `${timeRemaining.days}d ` : ''}
+                  {timeRemaining?.hours && timeRemaining.hours > 0 ? `${timeRemaining.hours}h ` : ''}
+                  {timeRemaining?.minutes ?? 0}m
                 </div>
               </Card>
             )}
@@ -423,7 +423,7 @@ export default function SubmissionPage() {
 
           <TabsContent value="files" className="space-y-6">
             <FileUpload
-              submissionId={parseInt(id as string)}
+              submissionId={id as string}
               existingFiles={{
                 pitchDeckUrl: submission.pitchDeckUrl,
                 demoVideoUrl: submission.demoVideoUrl,
@@ -564,12 +564,15 @@ export default function SubmissionPage() {
               <div>
                 <h4 className="font-semibold mb-2">Judging Criteria:</h4>
                 <div className="grid grid-cols-2 gap-4">
-                  {hackathon.judgingCriteria && Object.entries(hackathon.judgingCriteria).map(([criteria, weight]) => (
-                    <div key={criteria} className="flex justify-between">
-                      <span className="capitalize">{criteria.replace('_', ' ')}</span>
-                      <span className="font-medium">{weight}%</span>
-                    </div>
-                  ))}
+                  {hackathon.judgingCriteria && Object.entries(hackathon.judgingCriteria).map(([criteria, weight]) => {
+                    const weightValue = typeof weight === 'number' ? weight : 0;
+                    return (
+                      <div key={criteria} className="flex justify-between">
+                        <span className="capitalize">{criteria.replace('_', ' ')}</span>
+                        <span className="font-medium">{weightValue}%</span>
+                      </div>
+                    );
+                  })}
                 </div>
               </div>
             </div>

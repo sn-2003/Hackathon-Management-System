@@ -209,22 +209,61 @@ export function SubmissionForm({
     }
   }
 
-  const getTimeRemaining = () => {
-    if (!hackathon?.submissionDeadline) return null
+  const getTimeRemaining = (): {
+    days: number
+    hours: number
+    minutes: number
+    seconds: number
+    expired: boolean
+  } => {
+    const defaultTime = {
+      days: 0,
+      hours: 0,
+      minutes: 0,
+      seconds: 0,
+      expired: true
+    }
+
+    if (!hackathon?.submissionDeadline) return defaultTime
     
     const now = new Date()
     const deadline = new Date(hackathon.submissionDeadline)
     const diff = deadline.getTime() - now.getTime()
     
-    if (diff <= 0) return { expired: true }
+    if (diff <= 0) return { ...defaultTime, expired: true }
     
     const days = Math.floor(diff / (1000 * 60 * 60 * 24))
     const hours = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60))
+    const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60))
+    const seconds = Math.floor((diff % (1000 * 60)) / 1000)
     
-    return { days, hours, expired: false }
+    return { days, hours, minutes, seconds, expired: false }
   }
 
-  const timeRemaining = getTimeRemaining()
+  const [timeRemaining, setTimeRemaining] = useState<{
+    days: number
+    hours: number
+    minutes: number
+    seconds: number
+    expired: boolean
+  }>({
+    days: 0,
+    hours: 0,
+    minutes: 0,
+    seconds: 0,
+    expired: false
+  })
+
+  useEffect(() => {
+    const intervalId = setInterval(() => {
+      const newTimeRemaining = getTimeRemaining()
+      if (newTimeRemaining) {
+        setTimeRemaining(newTimeRemaining)
+      }
+    }, 1000)
+
+    return () => clearInterval(intervalId)
+  }, [hackathon])
 
   return (
     <div className="space-y-6">
