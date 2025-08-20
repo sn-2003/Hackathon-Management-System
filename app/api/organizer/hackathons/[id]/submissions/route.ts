@@ -3,9 +3,11 @@ import { prisma } from "@/lib/prisma"
 import { getUserFromRequest } from "@/lib/auth"
 import { UserRole } from "@prisma/client"
 
-export async function GET(request: NextRequest, { params }: { params: { id: string } }) {
-  // Ensure params is resolved
-  const resolvedParams = await Promise.resolve(params)
+export async function GET(
+  request: NextRequest, 
+  { params }: { params: Promise<{ id: string }> }
+) {
+  const { id } = await params
   try {
     const user = getUserFromRequest(request)
     if (!user) {
@@ -16,7 +18,7 @@ export async function GET(request: NextRequest, { params }: { params: { id: stri
       return NextResponse.json({ error: "Access denied" }, { status: 403 })
     }
 
-    const hackathonId = Number.parseInt(resolvedParams.id)
+    const hackathonId = Number.parseInt(id)
     if (isNaN(hackathonId)) {
       return NextResponse.json({ error: "Invalid hackathon ID" }, { status: 400 })
     }

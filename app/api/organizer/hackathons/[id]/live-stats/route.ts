@@ -5,10 +5,10 @@ import { UserRole } from "@prisma/client"
 
 export async function GET(
   request: NextRequest, 
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
-  // In Next.js 13+, params are already resolved when the route is called
-  // No need to await them, they are available synchronously
+  // In Next.js 13+, params are a Promise that needs to be awaited
+  const { id } = await params;
   try {
     const user = getUserFromRequest(request)
     if (!user) {
@@ -19,7 +19,7 @@ export async function GET(
       return NextResponse.json({ error: "Access denied" }, { status: 403 })
     }
 
-    const hackathonId = Number.parseInt(params.id)
+    const hackathonId = Number.parseInt(id)
     if (isNaN(hackathonId)) {
       return NextResponse.json({ error: "Invalid hackathon ID" }, { status: 400 })
     }

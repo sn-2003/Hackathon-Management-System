@@ -30,9 +30,16 @@ import {
 import { toast } from 'sonner'
 import { cn } from '@/lib/utils'
 
+interface Hackathon {
+  id: string
+  title: string
+  judgingCriteria: Record<string, number> // key: criteria name, value: weight (0-100)
+  [key: string]: any // Allow other properties
+}
+
 interface ScoringInterfaceProps {
   submission: any
-  hackathon: any
+  hackathon: Hackathon
   existingScore?: any
   onScoreSubmit: (scoreData: any) => Promise<void>
   onSaveDraft?: (scoreData: any) => Promise<void>
@@ -366,7 +373,7 @@ export function ScoringInterface({
               <div className="flex justify-between items-center">
                 <Label className="text-base font-medium">{formatCriteriaName(criteria)}</Label>
                 <Badge variant="outline" className="text-xs">
-                  {weight}% weight
+                  {weight as number}% weight
                 </Badge>
               </div>
               

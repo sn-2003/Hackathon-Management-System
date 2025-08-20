@@ -39,7 +39,10 @@ interface ChatMessage {
   fileUrl?: string
   fileName?: string
   edited?: boolean
+  read: boolean
   reactions?: { emoji: string, users: number[] }[]
+  emoji?: string
+  users?: number[]
 }
 
 export function TeamChat({ teamId, team, className }: TeamChatProps) {
@@ -102,7 +105,9 @@ export function TeamChat({ teamId, team, className }: TeamChatProps) {
         message: 'Welcome to our team chat! Let\'s discuss our project ideas here.',
         timestamp: new Date(Date.now() - 2 * 60 * 60 * 1000).toISOString(),
         type: 'text',
-        read: true
+        read: true,
+        emoji: '',
+        users: []
       },
       {
         id: '2',
@@ -111,7 +116,9 @@ export function TeamChat({ teamId, team, className }: TeamChatProps) {
         message: 'Great! I\'ve been thinking about using React and Node.js for our project.',
         timestamp: new Date(Date.now() - 90 * 60 * 1000).toISOString(),
         type: 'text',
-        read: true
+        read: true,
+        emoji: '',
+        users: []
       },
       {
         id: '3',
@@ -120,7 +127,9 @@ export function TeamChat({ teamId, team, className }: TeamChatProps) {
         message: 'Alice joined the team',
         timestamp: new Date(Date.now() - 60 * 60 * 1000).toISOString(),
         type: 'system',
-        read: true
+        read: true,
+        emoji: '',
+        users: []
       }
     ]
     
@@ -142,7 +151,9 @@ export function TeamChat({ teamId, team, className }: TeamChatProps) {
       message: newMessage.trim(),
       timestamp: new Date().toISOString(),
       type: 'text',
-      read: false
+      read: false,
+      emoji: '',
+      users: []
     }
 
     // Add message optimistically

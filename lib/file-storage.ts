@@ -69,7 +69,8 @@ export const createMulterConfig = (destination: string, fileFilter?: (file: any)
     }),
     fileFilter: (req, file, cb) => {
       if (fileFilter && !fileFilter(file)) {
-        cb(new Error('Invalid file type'), false)
+        const error = new Error('Invalid file type')
+        cb(error as any, false)
         return
       }
       
@@ -83,7 +84,8 @@ export const createMulterConfig = (destination: string, fileFilter?: (file: any)
       if (validateFileType(file.mimetype, allAllowedTypes)) {
         cb(null, true)
       } else {
-        cb(new Error('File type not allowed'), false)
+        const error = new Error('File type not allowed')
+        cb(error as any, false)
       }
     },
     limits: {
@@ -127,7 +129,8 @@ export const processImage = async (inputPath: string, outputPath: string, option
     return { success: true, path: outputPath }
   } catch (error) {
     console.error('Error processing image:', error)
-    return { success: false, error: error.message }
+    const errorMessage = error instanceof Error ? error.message : 'An unknown error occurred'
+    return { success: false, error: errorMessage }
   }
 }
 
@@ -139,7 +142,8 @@ export const deleteFile = async (filePath: string) => {
     return { success: true }
   } catch (error) {
     console.error('Error deleting file:', error)
-    return { success: false, error: error.message }
+    const errorMessage = error instanceof Error ? error.message : 'An unknown error occurred'
+    return { success: false, error: errorMessage }
   }
 }
 

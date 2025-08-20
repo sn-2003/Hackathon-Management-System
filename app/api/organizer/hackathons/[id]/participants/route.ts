@@ -24,7 +24,11 @@ async function checkAuth(request: NextRequest) {
   };
 }
 
-export async function GET(request: NextRequest, { params }: { params: { id: string } }) {
+export async function GET(
+  request: NextRequest, 
+  { params }: { params: Promise<{ id: string }> }
+) {
+  const { id } = await params;
   try {
     const auth = await checkAuth(request);
     if ('error' in auth) {
@@ -35,7 +39,7 @@ export async function GET(request: NextRequest, { params }: { params: { id: stri
     }
     const { session } = auth;
 
-    const hackathonId = parseInt(params.id);
+    const hackathonId = parseInt(id);
     if (isNaN(hackathonId)) {
       return NextResponse.json(
         { error: 'Invalid hackathon ID' },
@@ -108,7 +112,11 @@ export async function GET(request: NextRequest, { params }: { params: { id: stri
   }
 }
 
-export async function PUT(request: NextRequest, { params }: { params: { id: string } }) {
+export async function PUT(
+  request: NextRequest, 
+  { params }: { params: Promise<{ id: string }> }
+) {
+  const { id } = await params;
   try {
     const auth = await checkAuth(request);
     if ('error' in auth) {
@@ -119,7 +127,7 @@ export async function PUT(request: NextRequest, { params }: { params: { id: stri
     }
     const { session } = auth;
 
-    const hackathonId = parseInt(params.id);
+    const hackathonId = parseInt(id);
     if (isNaN(hackathonId)) {
       return NextResponse.json(
         { error: 'Invalid hackathon ID' },

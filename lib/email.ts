@@ -3,7 +3,7 @@ import { User, Hackathon, Registration, Team } from '@/lib/types'
 
 // Create transporter
 const createTransporter = () => {
-  return nodemailer.createTransporter({
+  return nodemailer.createTransport({
     host: process.env.SMTP_HOST || 'smtp.gmail.com',
     port: parseInt(process.env.SMTP_PORT || '587'),
     secure: false,
@@ -177,8 +177,11 @@ export const sendEmail = async (to: string, subject: string, html: string) => {
     console.log('Email sent successfully:', result.messageId)
     return { success: true, messageId: result.messageId }
   } catch (error) {
-    console.error('Error sending email:', error)
-    return { success: false, error: error.message }
+    if (error) {
+      console.error('Error sending email:', error)
+      const errorMessage = error instanceof Error ? error.message : 'Unknown error occurred'
+      return { success: false, error: errorMessage }
+    }
   }
 }
 
@@ -222,7 +225,8 @@ export const sendBulkEmails = async (recipients: { email: string, data: any }[],
       const result = await sendEmail(recipient.email, subject, html)
       results.push({ email: recipient.email, ...result })
     } catch (error) {
-      results.push({ email: recipient.email, success: false, error: error.message })
+      const errorMessage = error instanceof Error ? error.message : 'Unknown error occurred'
+      results.push({ email: recipient.email, success: false, error: errorMessage })
     }
   }
   

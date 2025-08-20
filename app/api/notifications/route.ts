@@ -3,6 +3,13 @@ import { prisma } from "@/lib/prisma"
 import { getUserFromRequest } from "@/lib/auth"
 import { sendEmail, sendBulkEmails } from "@/lib/email"
 
+type EmailResult = {
+  email: string;
+  success: boolean;
+  messageId?: string;
+  error?: string;
+}
+
 export async function GET(request: NextRequest) {
   try {
     const user = getUserFromRequest(request)
@@ -109,15 +116,32 @@ export async function POST(request: NextRequest) {
         })
       }
 
-      const successCount = emailResults.filter(r => r.success).length
-      const failureCount = emailResults.length - successCount
+      // Process email results with proper typing
+      const processedResults: EmailResult[] = emailResults.map(r => {
+        if ('success' in r) {
+          return {
+            email: r.email,
+            success: r.success,
+            messageId: r.messageId,
+            error: r.error
+          }
+        }
+        return {
+          email: r.email,
+          success: false,
+          error: 'Unknown error occurred'
+        }
+      })
+
+      const successCount = processedResults.filter(r => r.success).length
+      const failureCount = processedResults.length - successCount
 
       return NextResponse.json({
         success: true,
         data: {
           sent: successCount,
           failed: failureCount,
-          results: emailResults
+          results: processedResults
         },
         message: `Notification sent to ${successCount} recipients${failureCount > 0 ? `, ${failureCount} failed` : ''}`
       })
