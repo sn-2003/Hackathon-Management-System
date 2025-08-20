@@ -68,14 +68,14 @@ export function Navbar() {
   const navItems = getNavItems()
 
   return (
-    <nav className="sticky top-0 z-50 w-full border-b border-gray-200 bg-white">
+    <nav className="sticky top-0 z-50 w-full border-b border-white/10 backdrop-blur-lg bg-gradient-to-r from-gray-50/80 to-gray-100/80 shadow-[0_8px_32px_rgba(0,0,0,0.1)]">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex justify-between items-center h-16">
-          <Link href="/" className="flex items-center space-x-3">
-            <div className="w-8 h-8 bg-blue-600 rounded-lg flex items-center justify-center">
-              <Zap className="h-4 w-4 text-white" />
+          <Link href="/" className="flex items-center space-x-3 group">
+            <div className="w-9 h-9 bg-gradient-to-br from-blue-600 to-blue-800 rounded-lg flex items-center justify-center shadow-lg group-hover:shadow-blue-500/20 transition-all duration-300 transform group-hover:scale-105">
+              <Zap className="h-4 w-4 text-white" fill="currentColor" />
             </div>
-            <span className="text-xl font-semibold text-gray-900">HackForge</span>
+            <span className="text-xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-blue-700 to-indigo-700 tracking-tight">HackForge</span>
           </Link>
 
           {/* Desktop Navigation */}
@@ -86,9 +86,9 @@ export function Navbar() {
                 <Link
                   key={item.href}
                   href={item.href}
-                  className="flex items-center space-x-2 px-3 py-2 rounded-md text-sm font-medium text-gray-600 hover:text-gray-900 hover:bg-gray-100 transition-colors touch-target"
+                  className="flex items-center space-x-2 px-4 py-2.5 rounded-lg text-sm font-medium text-gray-700 hover:text-blue-700 hover:bg-white/60 backdrop-blur-sm transition-all duration-200 border border-white/20 shadow-sm hover:shadow-md hover:shadow-blue-100/50 touch-target"
                 >
-                  <Icon className="h-4 w-4" />
+                  <Icon className="h-4 w-4 text-blue-600" />
                   <span>{item.label}</span>
                 </Link>
               )
@@ -144,8 +144,8 @@ export function Navbar() {
                 <div className="md:hidden">
                   <Sheet open={isOpen} onOpenChange={setIsOpen}>
                     <SheetTrigger asChild>
-                      <Button variant="ghost" size="sm">
-                        <Menu className="h-5 w-5" />
+                      <Button variant="ghost" className="p-0 h-9 w-9 rounded-full border border-gray-200 bg-white/80 hover:bg-white/90 shadow-sm hover:shadow-md transition-all duration-200">
+                        <User className="h-4 w-4 text-gray-700" />
                       </Button>
                     </SheetTrigger>
                     <SheetContent side="right" className="w-80">

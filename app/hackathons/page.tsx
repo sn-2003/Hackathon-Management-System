@@ -90,18 +90,30 @@ export default function HackathonsPage() {
     });
   }
 
-  const getStatusColor = (status: string) => {
-    switch (status) {
-      case "published":
-        return "bg-emerald-50 text-emerald-700 border-emerald-200"
-      case "ongoing":
-        return "bg-blue-50 text-blue-700 border-blue-200"
-      case "judging":
-        return "bg-amber-50 text-amber-700 border-amber-200"
-      case "completed":
-        return "bg-slate-50 text-slate-700 border-slate-200"
+  const getStatusColor = (status: string, startDate?: Date, endDate?: Date) => {
+    const now = new Date();
+    
+    // If start date is in the future, show as 'Upcoming' with green color
+    if (startDate && new Date(startDate) > now) {
+      return 'bg-green-50 text-green-700 border-green-200';
+    }
+    
+    // If current date is between start and end date, show as 'Live' with purple color
+    if (startDate && endDate && new Date(startDate) <= now && new Date(endDate) >= now) {
+      return 'bg-purple-50 text-purple-700 border-purple-200';
+    }
+
+    switch (status?.toLowerCase()) {
+      case 'published':
+        return 'bg-blue-50 text-blue-700 border-blue-200'
+      case 'ongoing':
+        return 'bg-purple-50 text-purple-700 border-purple-200' // Live status
+      case 'judging':
+        return 'bg-yellow-50 text-yellow-700 border-yellow-200'
+      case 'completed':
+        return 'bg-gray-50 text-gray-500 border-gray-200'
       default:
-        return "bg-slate-50 text-slate-700 border-slate-200"
+        return 'bg-slate-50 text-slate-700 border-slate-200'
     }
   }
 
@@ -113,7 +125,7 @@ export default function HackathonsPage() {
     <div
       className={cn(
         "p-4 border-b border-border cursor-pointer transition-all duration-200 hover:bg-accent/50",
-        isSelected && "bg-accent/30 border-r-4 border-r-primary",
+        isSelected && "bg-blue-200 border-r-4 border-r-blue-600 font-medium",
       )}
       onClick={() => setSelectedHackathon(hackathon)}
     >
@@ -126,21 +138,27 @@ export default function HackathonsPage() {
             {getModeIcon(hackathon.mode)}
             {hackathon.mode === 'HIRING' ? "Hiring" : "Innovation"}
           </Badge>
-          <Badge className={cn("text-xs border", getStatusColor(hackathon.status))}>{hackathon.status}</Badge>
+          <Badge className={cn("text-xs border", getStatusColor(hackathon.status, hackathon.startDate, hackathon.endDate))}>
+            {hackathon.startDate && hackathon.endDate ? (
+              new Date() < new Date(hackathon.startDate) ? 'Upcoming' : 
+              new Date() <= new Date(hackathon.endDate) ? 'Live' : 
+              'Ended'
+            ) : hackathon.status}
+          </Badge>
         </div>
         {hackathon.prizePool && (
-          <div className="flex items-center text-emerald-600 text-xs font-medium">
-            <DollarSign className="h-3 w-3" />
-            {hackathon.prizePool.toLocaleString()}
+          <div className="flex items-center gap-1 bg-gradient-to-r from-emerald-50 to-emerald-100 px-2 py-1 rounded-md border border-emerald-200">
+            <DollarSign className="h-3.5 w-3.5 text-emerald-700" />
+            <span className="font-bold text-emerald-800">{hackathon.prizePool.toLocaleString()}</span>
           </div>
         )}
       </div>
 
-      <h3 className="font-semibold text-sm mb-2 line-clamp-2 text-foreground">{hackathon.title}</h3>
+      <h3 className="font-bold text-base mb-2 line-clamp-2 text-foreground">{hackathon.title}</h3>
 
-      <p className="text-xs text-muted-foreground mb-3 line-clamp-2">{hackathon.description}</p>
+      <p className="text-sm font-medium text-foreground/90 mb-3 line-clamp-2">{hackathon.description}</p>
 
-      <div className="space-y-1 text-xs text-muted-foreground">
+      <div className="space-y-1 text-sm font-medium text-foreground/95">
         <div className="flex items-center gap-2">
           <Building className="h-3 w-3" />
           <span>By {hackathon.organizer?.fullName}</span>
@@ -191,7 +209,13 @@ export default function HackathonsPage() {
               {getModeIcon(hackathon.mode)}
               {hackathon.mode === 'HIRING' ? "Hiring Hackathon" : "Innovation Hackathon"}
             </Badge>
-            <Badge className={cn("px-3 py-1 border", getStatusColor(hackathon.status))}>{hackathon.status}</Badge>
+            <Badge className={cn("px-3 py-1 border", getStatusColor(hackathon.status, hackathon.startDate, hackathon.endDate))}>
+              {hackathon.startDate && hackathon.endDate ? (
+                new Date() < new Date(hackathon.startDate) ? 'Upcoming' : 
+                new Date() <= new Date(hackathon.endDate) ? 'Live' : 
+                'Ended'
+              ) : hackathon.status}
+            </Badge>
           </div>
 
           <h1 className="font-semibold text-2xl mb-3 text-foreground leading-tight">{hackathon.title}</h1>
@@ -210,7 +234,7 @@ export default function HackathonsPage() {
             </div>
           </div>
 
-          <Button asChild className="bg-blue-600 hover:bg-blue-700 font-medium">
+          <Button asChild className="bg-black hover:bg-black/80 font-medium">
             <Link href={`/hackathons/${hackathon.id}`}>
               View details
               <ArrowRight className="ml-2 h-4 w-4" />
@@ -364,21 +388,20 @@ export default function HackathonsPage() {
     <div className="min-h-screen bg-background">
       {/* Header */}
       <div className="border-b border-border bg-card/50">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-4 sm:py-6">
-          {/* Filters */}
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-3 sm:py-4">
+          {/* Search and Filters */}
           <div className="flex flex-col gap-4">
-            <div className="relative">
-              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-              <Input
-                placeholder="Search hackathons..."
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-                className="pl-10 bg-background touch-target"
-              />
-            </div>
-
-            {/* Mobile: Scrollable horizontal filters */}
-            <div className="md:hidden">
+            {/* Mobile: Search and scrollable filters */}
+            <div className="md:hidden space-y-4">
+              <div className="relative">
+                <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                <Input
+                  placeholder="Search hackathons..."
+                  value={search}
+                  onChange={(e) => setSearch(e.target.value)}
+                  className="pl-10 bg-background touch-target"
+                />
+              </div>
               <div className="flex gap-3 overflow-x-auto pb-2 scrollbar-hide">
                 <div className="flex-shrink-0 min-w-[140px]">
                   <Select
@@ -428,10 +451,7 @@ export default function HackathonsPage() {
                 </div>
 
                 <div className="flex-shrink-0 min-w-[160px]">
-                  <Select
-                    value={sortBy}
-                    onValueChange={setSortBy}
-                  >
+                  <Select value={sortBy} onValueChange={setSortBy}>
                     <SelectTrigger className="touch-target w-full">
                       <SelectValue placeholder="Sort by" />
                     </SelectTrigger>
@@ -448,13 +468,23 @@ export default function HackathonsPage() {
               </div>
             </div>
 
-            {/* Desktop: Grid layout */}
-            <div className="hidden md:grid md:grid-cols-3 lg:grid-cols-5 gap-3">
+            {/* Desktop: Single line layout */}
+            <div className="hidden md:flex items-center gap-3">
+              <div className="relative flex-1 max-w-md">
+                <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                <Input
+                  placeholder="Search hackathons..."
+                  value={search}
+                  onChange={(e) => setSearch(e.target.value)}
+                  className="pl-10 bg-background touch-target"
+                />
+              </div>
+
               <Select
                 value={filters.status}
                 onValueChange={(value) => setFilters((prev) => ({ ...prev, status: value }))}
               >
-                <SelectTrigger className="touch-target">
+                <SelectTrigger className="touch-target w-[140px]">
                   <SelectValue placeholder="Status" />
                 </SelectTrigger>
                 <SelectContent>
@@ -466,8 +496,11 @@ export default function HackathonsPage() {
                 </SelectContent>
               </Select>
 
-              <Select value={filters.mode} onValueChange={(value) => setFilters((prev) => ({ ...prev, mode: value }))}>
-                <SelectTrigger className="touch-target">
+              <Select 
+                value={filters.mode} 
+                onValueChange={(value) => setFilters((prev) => ({ ...prev, mode: value }))}
+              >
+                <SelectTrigger className="touch-target w-[120px]">
                   <SelectValue placeholder="Type" />
                 </SelectTrigger>
                 <SelectContent>
@@ -481,7 +514,7 @@ export default function HackathonsPage() {
                 value={filters.online}
                 onValueChange={(value) => setFilters((prev) => ({ ...prev, online: value }))}
               >
-                <SelectTrigger className="touch-target">
+                <SelectTrigger className="touch-target w-[120px]">
                   <SelectValue placeholder="Format" />
                 </SelectTrigger>
                 <SelectContent>
@@ -491,11 +524,8 @@ export default function HackathonsPage() {
                 </SelectContent>
               </Select>
 
-              <Select
-                value={sortBy}
-                onValueChange={setSortBy}
-              >
-                <SelectTrigger className="touch-target col-span-2 lg:col-span-1">
+              <Select value={sortBy} onValueChange={setSortBy}>
+                <SelectTrigger className="touch-target w-[160px]">
                   <SelectValue placeholder="Sort by" />
                 </SelectTrigger>
                 <SelectContent>
@@ -509,19 +539,15 @@ export default function HackathonsPage() {
               </Select>
             </div>
 
-            <div>
-              <p className="text-sm text-muted-foreground mobile-text-base">
-                Found {pagination.total} hackathon{pagination.total !== 1 ? "s" : ""}
-              </p>
-            </div>
+            
           </div>
         </div>
       </div>
 
       {/* Mobile Card Layout / Desktop Sidebar Layout */}
-      <div className="md:flex md:h-[calc(100vh-200px)]">
+      <div className="md:flex md:h-[calc(100vh-180px)]">
         {/* Mobile: Full Width Cards / Desktop: Left Sidebar - Hackathon List */}
-        <div className="md:w-80 md:border-r md:border-border md:bg-card/30">
+        <div className="md:w-80 md:border-r md:border-border md:bg-card/30 pt-2">
           <ScrollArea className="md:h-full">
             {loading ? (
               <div className="p-4 space-y-4">
@@ -558,7 +584,13 @@ export default function HackathonsPage() {
                             {getModeIcon(hackathon.mode)}
                             {hackathon.mode === 'HIRING' ? "Hiring" : "Innovation"}
                           </Badge>
-                          <Badge className={cn("text-xs border", getStatusColor(hackathon.status))}>{hackathon.status}</Badge>
+                          <Badge className={cn("text-xs border", getStatusColor(hackathon.status, hackathon.startDate, hackathon.endDate))}>
+                            {hackathon.startDate && hackathon.endDate ? (
+                              new Date() < new Date(hackathon.startDate) ? 'Upcoming' : 
+                              new Date() <= new Date(hackathon.endDate) ? 'Live' : 
+                              'Ended'
+                            ) : hackathon.status}
+                          </Badge>
                         </div>
                         {hackathon.prizePool && (
                           <div className="flex items-center text-emerald-600 text-xs font-medium">

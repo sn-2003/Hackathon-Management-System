@@ -165,15 +165,28 @@ export default function HackathonDetailPage() {
     })
   }
 
-  const getStatusColor = (status: string) => {
+  const getStatusColor = (status: string, startDate?: string | Date, endDate?: string | Date) => {
+    const now = new Date();
+    
+    // If start date is in the future, show as 'Upcoming' with green color
+    if (startDate && new Date(startDate) > now) {
+      return 'bg-green-50 text-green-700 border-green-200';
+    }
+    
+    // If current date is between start and end date, show as 'Live' with purple color
+    if (startDate && endDate && new Date(startDate) <= now && new Date(endDate) >= now) {
+      return 'bg-purple-50 text-purple-700 border-purple-200';
+    }
+    
+    // For other cases, use the original status-based colors
     const normalizedStatus = status?.toLowerCase()
     switch (normalizedStatus) {
       case "published":
       case "registration_open":
-        return "bg-emerald-50 text-emerald-700 border-emerald-200"
+        return "bg-blue-50 text-blue-700 border-blue-200"
       case "ongoing":
       case "in_progress":
-        return "bg-blue-50 text-blue-700 border-blue-200"
+        return "bg-purple-50 text-purple-700 border-purple-200"
       case "judging":
         return "bg-amber-50 text-amber-700 border-amber-200"
       case "completed":
@@ -321,8 +334,12 @@ export default function HackathonDetailPage() {
               {hackathon.mode === "HIRING" ? <Briefcase className="h-4 w-4" /> : <Trophy className="h-4 w-4" />}
               {hackathon.mode === "HIRING" ? "Hiring Hackathon" : "Innovation Hackathon"}
             </Badge>
-            <Badge className={cn("px-3 py-1.5 border text-sm font-medium", getStatusColor(hackathon.status))}>
-              {hackathon.status}
+            <Badge className={cn("px-3 py-1.5 border text-sm font-medium", getStatusColor(hackathon.status, hackathon.startDate, hackathon.endDate))}>
+              {hackathon.startDate && hackathon.endDate ? (
+                new Date() < new Date(hackathon.startDate) ? 'Upcoming' : 
+                new Date() <= new Date(hackathon.endDate) ? 'Live' : 
+                'Ended'
+              ) : hackathon.status}
             </Badge>
             {registration && getRegistrationStatus()}
           </div>
